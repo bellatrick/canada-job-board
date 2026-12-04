@@ -9,7 +9,7 @@ A private job board for two people job hunting in Ontario: Hamilton first, then 
 - **Flags things to know** before applying: Canadian experience, CPA, French, security clearance, sponsorship, contract roles.
 - **Tracks applications**: Matches, Saved, Applied, Interviewing, Closed, Hidden, with notes per job.
 - **Suggests a resume version** for each job and fills in a cover letter starter from your template.
-- **Cold outreach**: a list of Microsoft partners in Ontario (Hamilton first) with the public emails they publish, a per-person tracker (not contacted, emailed, follow up, replied), an email template, and either "Open in Gmail" or one-click sending from your own Gmail.
+- **Cold outreach**: lists of Microsoft partners, accounting firms and recruiters in Ontario (Hamilton first) with public emails where they exist, a per-person tracker (not contacted, emailed, follow up, replied), an email template, and either "Open in Gmail" or one-click sending from your own Gmail.
 - **Optional AI draft**: a fit summary, tailored resume summary, bullet edits, cover letter, and screening answers, written by Claude or OpenAI.
 
 You always submit applications yourself. The site never applies for you.
@@ -70,7 +70,7 @@ Edit `app/companies.json`. Each entry needs the board type and the company's nam
 
 ## Cold outreach
 
-The **Outreach** page lists companies from `app/partners.json`, plus any you add on the page. Only emails a company publishes itself are listed, each with the page it came from; companies without one point to their contact or careers page.
+The **Outreach** page lists companies from `app/partners.json` in three groups (Microsoft partners, accounting firms, recruiters), plus any you add on the page. Each person sees the group that matches their profile first, and gets a matching starter email template. Only emails a company publishes itself are listed, each with the page it came from; companies without one point to their contact or careers page.
 
 Each person can send in two ways:
 

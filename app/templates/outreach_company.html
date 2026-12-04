@@ -3,7 +3,7 @@
 {% block content %}
 <p><a href="/outreach">← All companies</a></p>
 <h2>{{ company.name }}</h2>
-<p class="meta">{{ company.city }} · {{ area_label }} · {{ company.focus }}</p>
+<p class="meta">{{ group_label }} · {{ company.city }} · {{ area_label }} · {{ company.focus }}</p>
 <div class="chips">
   <span class="chip">{{ outreach_labels[row.status] }}</span>
   {% if row.last_emailed_at %}<span class="chip">Last emailed {{ row.last_emailed_at.strftime('%b %d, %Y') }}</span>{% endif %}

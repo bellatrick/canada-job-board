@@ -27,7 +27,18 @@ def init_db() -> None:
     from . import models  # noqa: F401  (registers tables)
 
     SQLModel.metadata.create_all(engine)
+    _upgrade(engine)
     _initialized = True
+
+
+def _upgrade(eng) -> None:
+    """Add columns introduced after a table was first created (create_all only makes new tables)."""
+    from sqlalchemy import inspect, text
+
+    columns = {c["name"] for c in inspect(eng).get_columns("company")}
+    if "category" not in columns:
+        with eng.begin() as conn:
+            conn.execute(text("ALTER TABLE company ADD COLUMN category VARCHAR DEFAULT 'microsoft' NOT NULL"))
 
 
 def get_session() -> Iterator[Session]:

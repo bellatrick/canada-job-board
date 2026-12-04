@@ -96,3 +96,52 @@ def test_send_button_needs_a_readable_password():
                                             gmail_app_password="unreadable-token"))
     assert ox.can_send(OutreachSettings(user_id=1, gmail_address="me@gmail.com",
                                         gmail_app_password=ox.encrypt_secret("abcdabcdabcdabcd")))
+
+
+def test_user_group_and_accounting_template():
+    from app.models import DEFAULT_ACCOUNTING_BODY, DEFAULT_OUTREACH_BODY
+    accountant = User(id=2, username="b", display_name="Tunde", password_hash="x",
+                      target_titles="Staff Accountant\nInternal Auditor", keywords="IFRS")
+    dev = User(id=3, username="c", display_name="Ada", password_hash="x",
+               target_titles="Power Platform Developer", keywords="Power Automate")
+    assert ox.user_group(accountant) == "accounting"
+    assert ox.user_group(dev) == "microsoft"
+    engine = create_engine("sqlite://")
+    SQLModel.metadata.create_all(engine)
+    with Session(engine) as session:
+        session.add(accountant)
+        session.commit()
+        # An untouched Microsoft template is switched to the accounting one.
+        session.add(OutreachSettings(user_id=2))
+        session.commit()
+        assert ox.get_settings(session, accountant).body_template == DEFAULT_ACCOUNTING_BODY
+        # An edited template is left alone.
+        s = ox.get_settings(session, accountant)
+        s.body_template = "My own words"
+        session.add(s)
+        session.commit()
+        assert ox.get_settings(session, accountant).body_template == "My own words"
+    assert DEFAULT_OUTREACH_BODY != DEFAULT_ACCOUNTING_BODY
+
+
+def test_seed_sets_groups():
+    engine = create_engine("sqlite://")
+    SQLModel.metadata.create_all(engine)
+    with Session(engine) as session:
+        ox.seed_companies(session)
+        groups = {c.category for c in session.exec(select(Company))}
+    assert groups == {"microsoft", "accounting", "recruiter"}
+
+
+def test_upgrade_adds_category_to_old_database(tmp_path):
+    from sqlalchemy import inspect, text
+    from app import db
+    engine = create_engine(f"sqlite:///{tmp_path / 'old.db'}")
+    with engine.begin() as conn:
+        conn.execute(text("CREATE TABLE company (id INTEGER PRIMARY KEY, name VARCHAR NOT NULL, city VARCHAR)"))
+        conn.execute(text("INSERT INTO company (name, city) VALUES ('Old Co', 'Toronto, ON')"))
+    db._upgrade(engine)
+    assert "category" in {c["name"] for c in inspect(engine).get_columns("company")}
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT category FROM company")).scalar() == "microsoft"
+    db._upgrade(engine)  # running it again is harmless

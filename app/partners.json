@@ -1,5 +1,5 @@
 {
-  "_about": "Microsoft partners in Ontario for cold outreach. Emails are only ones a company publishes itself (its website or its own documents). Leave email empty when none is published; the page then points to the company's contact or careers page. Gathered December 2026; check before relying on it.",
+  "_about": "Companies for cold outreach, in three groups: microsoft (Microsoft partners), accounting (accounting firms) and recruiter (recruitment agencies). Emails are only ones published by the company or the person, each with the page it came from. Leave email empty when none is published; the page then points to the company's website or careers page. Gathered December 2026; check before relying on it.",
   "companies": [
     {
       "name": "Alphavima Technologies",
@@ -9,7 +9,8 @@
       "email": "sales@alphavima.com",
       "email_source": "https://alphavima.com/power-platform/power-platform-partner-in-hamilton-on/",
       "careers_url": "https://alphavima.com/careers/",
-      "notes": "Sales inbox; ask them to pass it to hiring."
+      "notes": "Sales inbox; ask them to pass it to hiring.",
+      "category": "microsoft"
     },
     {
       "name": "ProServeIT",
@@ -19,7 +20,8 @@
       "email": "hello@proserveit.com",
       "email_source": "https://www.proserveit.com/contact/",
       "careers_url": "https://www.proserveit.com/about-us/careers",
-      "notes": "Oakville is about 20 minutes from Hamilton."
+      "notes": "Oakville is about 20 minutes from Hamilton.",
+      "category": "microsoft"
     },
     {
       "name": "V51",
@@ -29,7 +31,8 @@
       "email": "contact@v51.com",
       "email_source": "https://www.v51.com/services/sharepoint-consulting/",
       "careers_url": "",
-      "notes": "Clients include Sunnybrook and the Ontario Government."
+      "notes": "Clients include Sunnybrook and the Ontario Government.",
+      "category": "microsoft"
     },
     {
       "name": "Whitecap Canada",
@@ -39,7 +42,8 @@
       "email": "sales@whitecapcanada.com",
       "email_source": "https://www.whitecapcanada.com/privacy-policy/",
       "careers_url": "https://www.whitecapcanada.com/careers/",
-      "notes": "Sales inbox; their careers page may list a better contact."
+      "notes": "Sales inbox; their careers page may list a better contact.",
+      "category": "microsoft"
     },
     {
       "name": "Gestisoft",
@@ -49,7 +53,8 @@
       "email": "info@gestisoft.com",
       "email_source": "https://www.gestisoft.com/en/contact",
       "careers_url": "",
-      "notes": "Head office is in Montreal; Toronto office at 229 Yonge St. Bilingual delivery."
+      "notes": "Head office is in Montreal; Toronto office at 229 Yonge St. Bilingual delivery.",
+      "category": "microsoft"
     },
     {
       "name": "360 Visibility",
@@ -59,7 +64,8 @@
       "email": "info@360visibility.com",
       "email_source": "https://query.prod.cms.rt.microsoft.com/cms/api/am/binary/RE4ItZc",
       "careers_url": "",
-      "notes": ""
+      "notes": "",
+      "category": "microsoft"
     },
     {
       "name": "Endeavour Solutions (Endeavor4)",
@@ -69,7 +75,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "No public email found. Look for a contact form or careers page on their site, or find the Power Platform director on LinkedIn."
+      "notes": "No public email found. Look for a contact form or careers page on their site, or find the Power Platform director on LinkedIn.",
+      "category": "microsoft"
     },
     {
       "name": "Purely CRM (Endeavor4)",
@@ -79,7 +86,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "CRM team of Endeavour Solutions, with consultants in Toronto. No public email found."
+      "notes": "CRM team of Endeavour Solutions, with consultants in Toronto. No public email found.",
+      "category": "microsoft"
     },
     {
       "name": "Envision IT",
@@ -89,7 +97,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "No email published on their own site that I could confirm. Use their contact page."
+      "notes": "No email published on their own site that I could confirm. Use their contact page.",
+      "category": "microsoft"
     },
     {
       "name": "DataInvent Systems",
@@ -99,7 +108,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "No public email found."
+      "notes": "No public email found.",
+      "category": "microsoft"
     },
     {
       "name": "Rand Group",
@@ -109,7 +119,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "https://www.randgroup.com/careers/",
-      "notes": "US-based with a Toronto team. Use the careers page."
+      "notes": "US-based with a Toronto team. Use the careers page.",
+      "category": "microsoft"
     },
     {
       "name": "CrucialLogics",
@@ -119,7 +130,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "https://ats.rippling.com/cruciallogics/jobs/3ceda514-9ca3-4c7e-978c-5f1ce09b300a",
-      "notes": "Office at 60 Atlantic Ave, Toronto. No public email found."
+      "notes": "Office at 60 Atlantic Ave, Toronto. No public email found.",
+      "category": "microsoft"
     },
     {
       "name": "F12.net",
@@ -129,7 +141,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "Serves Hamilton from its Cambridge (Waterloo) office. Their published email is a support line, so use the careers page instead."
+      "notes": "Serves Hamilton from its Cambridge (Waterloo) office. Their published email is a support line, so use the careers page instead.",
+      "category": "microsoft"
     },
     {
       "name": "ShanVri Digital",
@@ -139,7 +152,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "Listed among Hamilton IT companies on Clutch; small firm founded 2020. Confirm the location first."
+      "notes": "Listed among Hamilton IT companies on Clutch; small firm founded 2020. Confirm the location first.",
+      "category": "microsoft"
     },
     {
       "name": "Deep Shah IT Consulting",
@@ -149,7 +163,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "Very small, new firm (2026) serving the Greater Toronto and Hamilton Area."
+      "notes": "Very small, new firm (2026) serving the Greater Toronto and Hamilton Area.",
+      "category": "microsoft"
     },
     {
       "name": "Dynamics Square",
@@ -159,7 +174,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "No public email found."
+      "notes": "No public email found.",
+      "category": "microsoft"
     },
     {
       "name": "Qixas Group",
@@ -169,7 +185,8 @@
       "email": "sales@qixas.com",
       "email_source": "https://www.pr.com/press-release/768380",
       "careers_url": "",
-      "notes": "Address comes from the company's own 2018 press release, so check it's still current. Office at 1 Dundas St W."
+      "notes": "Address comes from the company's own 2018 press release, so check it's still current. Office at 1 Dundas St W.",
+      "category": "microsoft"
     },
     {
       "name": "Convverge",
@@ -179,7 +196,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "Offices in Calgary, Toronto and Vancouver, and often hiring Power Platform developers. No public email found."
+      "notes": "Offices in Calgary, Toronto and Vancouver, and often hiring Power Platform developers. No public email found.",
+      "category": "microsoft"
     },
     {
       "name": "Synchroworks",
@@ -189,7 +207,8 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "Office at 295 The West Mall (Etobicoke). No public email found."
+      "notes": "Office at 295 The West Mall (Etobicoke). No public email found.",
+      "category": "microsoft"
     },
     {
       "name": "Engelen Information Solutions",
@@ -199,7 +218,206 @@
       "email": "",
       "email_source": "",
       "careers_url": "",
-      "notes": "Small Ontario partner; exact city not confirmed. Fits an accounting or ERP background."
+      "notes": "Small Ontario partner; exact city not confirmed. Fits an accounting or ERP background.",
+      "category": "microsoft"
+    },
+    {
+      "name": "Elby Professional Recruitment",
+      "city": "Burlington, ON",
+      "focus": "Accounting and finance recruitment",
+      "website": "https://www.elby.ca",
+      "email": "",
+      "email_source": "",
+      "careers_url": "https://www.elby.ca/?p=40734",
+      "notes": "Specialist accounting and finance recruiter for Hamilton, Burlington, Kitchener-Waterloo and Mississauga, with offices in Burlington and Kitchener. Send your resume through their site and apply to their posted roles. Adam Walsh leads their Accounting & Finance team.",
+      "category": "recruiter"
+    },
+    {
+      "name": "Robert Half (Burlington office)",
+      "city": "Burlington, ON",
+      "focus": "Accounting and finance staffing, permanent and contract",
+      "website": "https://www.roberthalf.com/ca/en/jobs/hamilton-on/accounting",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Large finance recruiter with many Hamilton, Burlington and Toronto accounting roles. Register and apply on their site; Burlington office phone (905) 319-9384.",
+      "category": "recruiter"
+    },
+    {
+      "name": "Hays Canada",
+      "city": "Toronto, ON",
+      "focus": "Accounting and finance recruitment",
+      "website": "https://www.hays.ca/professions2",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Register on their site and apply to their accounting and finance roles.",
+      "category": "recruiter"
+    },
+    {
+      "name": "Taylor Leibow LLP",
+      "city": "Hamilton, ON",
+      "focus": "Audit, tax, business valuation",
+      "website": "http://www.taylorleibow.com/",
+      "email": "dsalmond@taylorleibow.com",
+      "email_source": "https://www.cccc.org/professional_details/263707",
+      "careers_url": "",
+      "notes": "One of the largest independent CPA firms in Hamilton and Burlington (105 Main St E). The email is for Darren Salmond, listed as an audit specialist in a professional directory, so it may be out of date. Recent job ads ask applicants to write to their HR Specialist, Chelsey Montgomery; phone 905-523-0000.",
+      "category": "accounting"
+    },
+    {
+      "name": "CBM Chartered Professional Accountants",
+      "city": "Hamilton, ON",
+      "focus": "Assurance, tax, advisory",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Founded 1976, two offices serving the Greater Toronto and Hamilton Area (152 Jackson St E). Recent job ads ask applicants to email Rain Yuro; the address is shown on their Indeed and Workopolis ads.",
+      "category": "accounting"
+    },
+    {
+      "name": "DBK Accounting Professional Corporation",
+      "city": "Hamilton, ON",
+      "focus": "Public accounting for businesses, charities and professionals",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Part of the CPA Pre-Approved Program, so a good place to work towards the Canadian CPA.",
+      "category": "accounting"
+    },
+    {
+      "name": "Pettinelli Mastroluisi LLP",
+      "city": "Hamilton, ON",
+      "focus": "Accounting, tax, business valuation",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Office at One James Street South. Their job ads ask for a cover letter and resume sent to the Manager of Human Resources.",
+      "category": "accounting"
+    },
+    {
+      "name": "K.K. CPA",
+      "city": "Hamilton, ON",
+      "focus": "Audit, personal and corporate tax, advisory",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Small Hamilton firm that has hired accountants recently.",
+      "category": "accounting"
+    },
+    {
+      "name": "Michael Brajak CPA Professional Corporation",
+      "city": "Hamilton, ON",
+      "focus": "Tax compliance and advisory for small businesses",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Recently advertised a compliance manager role.",
+      "category": "accounting"
+    },
+    {
+      "name": "KPMG (Hamilton office)",
+      "city": "Hamilton, ON",
+      "focus": "Audit, tax, advisory",
+      "website": "https://kpmg.com/ca/en/about/offices/hamilton.html",
+      "email": "",
+      "email_source": "",
+      "careers_url": "https://kpmg.com/ca/en/about/offices/hamilton.html",
+      "notes": "Big Four firms take applications online, so apply through the careers site and use LinkedIn to reach a Hamilton audit manager.",
+      "category": "accounting"
+    },
+    {
+      "name": "Durward Jones Barkwell & Company",
+      "city": "Burlington, ON",
+      "focus": "Assurance, tax, advisory",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "One of the largest firms in the Niagara, Hamilton and Halton region, with offices from Burlington to Welland. Hires CPAs for assurance roles.",
+      "category": "accounting"
+    },
+    {
+      "name": "BLR LLP Chartered Professional Accountants",
+      "city": "Burlington, ON",
+      "focus": "Public accounting, assurance, tax",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Mid-sized regional firm with offices in Burlington and Waterdown (Waterdown is part of Hamilton).",
+      "category": "accounting"
+    },
+    {
+      "name": "Deeth & Co. LLP",
+      "city": "Burlington, ON",
+      "focus": "Public accounting, tax, business advisory",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Mid-sized firm at 460 Brant St, Burlington, with a second office in Mississauga. Phone (905) 333-1775.",
+      "category": "accounting"
+    },
+    {
+      "name": "SB Partners LLP",
+      "city": "Burlington, ON",
+      "focus": "Public accounting, tax",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Independent CPA firm, in business for over 50 years.",
+      "category": "accounting"
+    },
+    {
+      "name": "Bateman MacKay LLP",
+      "city": "Burlington, ON",
+      "focus": "Assurance, compilations, tax",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Offices in Burlington and Mississauga; has hired senior and staff accountants with hybrid work.",
+      "category": "accounting"
+    },
+    {
+      "name": "MNP (Burlington office)",
+      "city": "Burlington, ON",
+      "focus": "Accounting, tax, consulting",
+      "website": "https://mnp.ca/en/offices/burlington",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "National firm, office at 1122 International Blvd. Apply on their careers site.",
+      "category": "accounting"
+    },
+    {
+      "name": "Stevenson Lehocki LLP",
+      "city": "Burlington, ON",
+      "focus": "Accounting and tax",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Small chartered accounting firm at 310 Plains Rd E.",
+      "category": "accounting"
+    },
+    {
+      "name": "RLB LLP",
+      "city": "Guelph, ON",
+      "focus": "Assurance, tax, advisory",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Large regional firm (about 290 people) in Guelph and Orangeville.",
+      "category": "accounting"
     }
   ]
 }

@@ -17,7 +17,8 @@ from cryptography.fernet import Fernet, InvalidToken
 from sqlmodel import Session, select
 
 from . import config
-from .models import Company, OutreachSettings, User
+from .models import (DEFAULT_ACCOUNTING_BODY, DEFAULT_ACCOUNTING_SUBJECT, DEFAULT_OUTREACH_BODY,
+                     DEFAULT_OUTREACH_SUBJECT, Company, OutreachSettings, User)
 from .sources.base import is_gta, is_hamilton
 
 PARTNERS_FILE = Path(__file__).parent / "partners.json"
@@ -45,7 +46,8 @@ def seed_companies(session: Session) -> int:
         if item["name"].lower() in existing:
             continue
         session.add(Company(**{k: item.get(k, "") for k in (
-            "name", "city", "focus", "website", "email", "email_source", "careers_url", "notes")}))
+            "name", "city", "focus", "website", "email", "email_source", "careers_url", "notes")},
+                            category=item.get("category") or "microsoft"))
         added += 1
     if added:
         session.commit()
@@ -80,13 +82,35 @@ def fill_template(template: str, *, user: User, company: Company, contact_name: 
     return out
 
 
+_ACCOUNTING_RE = re.compile(r"\b(account\w*|audit\w*|cpa|ifrs|aspe|bookkeep\w*|tax|controller|finance|financial)\b", re.I)
+
+
+def user_group(user: User) -> str:
+    """Guess which company group suits a user from their search profile."""
+    profile = f"{user.target_titles or ''}\n{user.keywords or ''}"
+    return "accounting" if _ACCOUNTING_RE.search(profile) else "microsoft"
+
+
+def default_templates(user: User) -> tuple[str, str]:
+    if user_group(user) == "accounting":
+        return DEFAULT_ACCOUNTING_SUBJECT, DEFAULT_ACCOUNTING_BODY
+    return DEFAULT_OUTREACH_SUBJECT, DEFAULT_OUTREACH_BODY
+
+
 def get_settings(session: Session, user: User) -> OutreachSettings:
     settings = session.exec(select(OutreachSettings).where(OutreachSettings.user_id == user.id)).first()
+    subject, body = default_templates(user)
     if not settings:
-        settings = OutreachSettings(user_id=user.id)
+        settings = OutreachSettings(user_id=user.id, subject_template=subject, body_template=body)
         session.add(settings)
         session.commit()
         session.refresh(settings)
+    elif ((settings.subject_template, settings.body_template) == (DEFAULT_OUTREACH_SUBJECT, DEFAULT_OUTREACH_BODY)
+          and subject != DEFAULT_OUTREACH_SUBJECT):
+        # Still on the untouched Microsoft template, but the profile is accounting: switch to that default.
+        settings.subject_template, settings.body_template = subject, body
+        session.add(settings)
+        session.commit()
     return settings
 
 

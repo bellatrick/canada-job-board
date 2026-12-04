@@ -16,7 +16,7 @@ from .auth import LoginRequired, current_user, hash_password, verify_password
 from .db import get_session
 from .fetch import load_companies, rescore_user, run_fetch
 from . import outreach as ox
-from .models import (OUTREACH_STATUSES, STATUSES, Company, Draft, FetchRun, Job, Outreach, Resume,
+from .models import (COMPANY_GROUPS, OUTREACH_STATUSES, STATUSES, Company, Draft, FetchRun, Job, Outreach, Resume,
                      User, UserJob, utcnow)
 from .resume_text import ResumeError, extract_text
 from .scoring import FLAG_LABELS, fill_cover_letter, lines, score_job, suggest_resume
@@ -48,6 +48,7 @@ OUTREACH_STATUS_LABELS = {
     "not_contacted": "Not contacted", "emailed": "Emailed", "follow_up": "Follow up",
     "replied": "Replied", "not_interested": "Not interested",
 }
+GROUP_LABELS = {"microsoft": "Microsoft partners", "accounting": "Accounting firms", "recruiter": "Recruiters"}
 AREA_LABELS = {"hamilton": "Hamilton area", "gta": "Toronto area", "elsewhere_ontario": "Elsewhere in Ontario"}
 MAX_RESUME_BYTES = 5 * 1024 * 1024
 MIN_PASSWORD_LENGTH = 10
@@ -373,9 +374,11 @@ def _get_outreach(session: Session, user: User, company_id: int) -> tuple[Outrea
 
 
 @app.get("/outreach", response_class=HTMLResponse)
-def outreach_page(request: Request, area: str = "", status: str = "",
+def outreach_page(request: Request, area: str = "", status: str = "", group: str = "",
                   user: User = Depends(current_user), session: Session = Depends(get_session)):
     ox.seed_companies(session)
+    if group not in GROUP_LABELS and group != "all":
+        group = ox.user_group(user)
     mine = {o.company_id: o for o in session.exec(select(Outreach).where(Outreach.user_id == user.id))}
     rows = []
     for company in session.exec(select(Company).order_by(Company.name)):
@@ -384,17 +387,20 @@ def outreach_page(request: Request, area: str = "", status: str = "",
         c_area = ox.company_area(company)
         if (area and c_area != area) or (status and st != status):
             continue
+        if group != "all" and company.category != group:
+            continue
         email = (o.contact_email if o and o.contact_email else company.email)
         rows.append((company, o, st, c_area, email))
     order = {"hamilton": 0, "gta": 1, "elsewhere_ontario": 2}
     rows.sort(key=lambda r: (order[r[3]], r[0].name.lower()))
-    return render(request, "outreach.html", user, rows=rows, area=area, status=status,
-                  area_labels=AREA_LABELS, outreach_labels=OUTREACH_STATUS_LABELS,
+    return render(request, "outreach.html", user, rows=rows, area=area, status=status, group=group,
+                  group_labels=GROUP_LABELS, area_labels=AREA_LABELS, outreach_labels=OUTREACH_STATUS_LABELS,
                   can_send=ox.can_send(ox.get_settings(session, user)))
 
 
 @app.post("/outreach/companies")
-def add_company(request: Request, name: str = Form(...), city: str = Form(""), focus: str = Form(""),
+def add_company(request: Request, name: str = Form(...), category: str = Form("microsoft"),
+                city: str = Form(""), focus: str = Form(""),
                 website: str = Form(""), email: str = Form(""), careers_url: str = Form(""),
                 user: User = Depends(current_user), session: Session = Depends(get_session)):
     name = name.strip()
@@ -406,7 +412,8 @@ def add_company(request: Request, name: str = Form(...), city: str = Form(""), f
     elif session.exec(select(Company).where(func.lower(Company.name) == name.lower())).first():
         flash(request, f"{name} is already on the list.", "error")
     else:
-        company = Company(name=name, city=city.strip(), focus=focus.strip(), website=website.strip(),
+        company = Company(name=name, category=category if category in COMPANY_GROUPS else "microsoft",
+                          city=city.strip(), focus=focus.strip(), website=website.strip(),
                           email=email, careers_url=careers_url.strip(), added_by=user.id,
                           notes=f"Added by {user.display_name}.")
         session.add(company)
@@ -465,6 +472,7 @@ def outreach_company(request: Request, company_id: int, user: User = Depends(cur
     return render(request, "outreach_company.html", user, row=row, company=company, to=to,
                   subject=subject, body=body, can_send=ox.can_send(settings),
                   area_label=AREA_LABELS[ox.company_area(company)],
+                  group_label=GROUP_LABELS.get(company.category, ""),
                   statuses=OUTREACH_STATUSES, outreach_labels=OUTREACH_STATUS_LABELS)
 
 

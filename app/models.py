@@ -118,6 +118,7 @@ class FetchRun(SQLModel, table=True):
 # ---------- Cold outreach ----------
 
 OUTREACH_STATUSES = ["not_contacted", "emailed", "follow_up", "replied", "not_interested"]
+COMPANY_GROUPS = ["microsoft", "accounting", "recruiter"]
 
 DEFAULT_OUTREACH_SUBJECT = "{name}: Microsoft 365 and Power Platform skills, settling in Hamilton"
 
@@ -132,12 +133,26 @@ I'm eligible to work in Canada and can work on site in Hamilton or Toronto, or r
 Thank you for your time,
 {name}"""
 
+DEFAULT_ACCOUNTING_SUBJECT = "{name}: accountant settling in Hamilton, interested in {company}"
+
+DEFAULT_ACCOUNTING_BODY = """Hello {contact},
+
+I'm {name}, an accounting professional settling in Hamilton, Ontario. I'm reaching out because {company}'s work in {focus} matches my experience, and I'd value the chance to join your team.
+
+[Two or three sentences: your accounting or audit experience, standards you know (IFRS, ASPE), tools you use, and one concrete result.]
+
+I'm eligible to work in Canada [and working towards the CPA designation]. I can work in Hamilton, Burlington or Toronto. If you're hiring now or expect to soon, could we have a short call? I'd be glad to send my resume.
+
+Thank you for your time,
+{name}"""
+
 
 class Company(SQLModel, table=True):
     """A company to approach directly, shared by both users."""
 
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(index=True, unique=True)
+    category: str = Field(default="microsoft", index=True)  # one of COMPANY_GROUPS
     city: str = ""
     focus: str = ""
     website: str = ""
