@@ -90,12 +90,16 @@ def score_job(job: Job, user: User) -> Score:
         s = title_score(job.title, target)
         if s > best_title:
             best_title, best_target = s, target
+    # Keywords anywhere in the posting: 5 points each, up to 40.
+    kw_hits = [kw for kw in lines(user.keywords) if _contains(text_n, kw)]
+
+    # A partial title match ("Credit Documentation" vs "Documentation Specialist")
+    # only counts when the posting also mentions at least one skill.
+    if best_title < 1.0 and not kw_hits:
+        best_title = 0.0
     points = 50 * best_title
     if best_title >= 0.5:
         matched.append(best_target)
-
-    # Keywords anywhere in the posting: 5 points each, up to 40.
-    kw_hits = [kw for kw in lines(user.keywords) if _contains(text_n, kw)]
     matched.extend(kw_hits)
     points += min(40, 5 * len(kw_hits))
 

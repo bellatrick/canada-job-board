@@ -118,3 +118,11 @@ def test_unrelated_title_with_many_keywords_is_shown():
                    description="Build Power Automate flows, support internal audit, write documentation.")
     user = make_user()
     assert score_job(job, user).score >= user.min_score
+
+
+def test_partial_title_match_needs_a_keyword():
+    user = make_user(target_titles="Documentation Specialist", keywords="technical writing\nuser guides")
+    plain = make_job(title="Manager, Credit Documentation", description="Review loan files.", location="Toronto, ON")
+    assert score_job(plain, user).score < user.min_score
+    backed = make_job(title="Manager, Product Documentation", description="Own our user guides.", location="Toronto, ON")
+    assert score_job(backed, user).score >= user.min_score
