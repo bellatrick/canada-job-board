@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Log in · Job Board{% endblock %}
+{% block content %}
+<article style="max-width: 24rem; margin: 3rem auto;">
+  <h2>Log in</h2>
+  <form method="post" action="/login">
+    <label>Username <input name="username" autocomplete="username" required autofocus></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Log in</button>
+  </form>
+</article>
+{% endblock %}

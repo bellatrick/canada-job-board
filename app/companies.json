@@ -1,0 +1,24 @@
+{
+  "_comment": "Companies with public job boards. 'source' is greenhouse, lever or ashby; 'slug' is the name in the board URL (e.g. jobs.lever.co/<slug>). Only GTA and remote-Canada jobs are kept. Add more companies here.",
+  "companies": [
+    {"source": "ashby", "slug": "wealthsimple", "name": "Wealthsimple"},
+    {"source": "ashby", "slug": "koho", "name": "KOHO"},
+    {"source": "ashby", "slug": "cohere", "name": "Cohere"},
+    {"source": "ashby", "slug": "1password", "name": "1Password"},
+    {"source": "ashby", "slug": "loopio", "name": "Loopio"},
+    {"source": "ashby", "slug": "trulioo", "name": "Trulioo"},
+    {"source": "ashby", "slug": "float", "name": "Float"},
+    {"source": "ashby", "slug": "hopper", "name": "Hopper"},
+    {"source": "ashby", "slug": "clearco", "name": "Clearco"},
+    {"source": "ashby", "slug": "benevity", "name": "Benevity"},
+    {"source": "ashby", "slug": "thinkific", "name": "Thinkific"},
+    {"source": "greenhouse", "slug": "geotab", "name": "Geotab"},
+    {"source": "greenhouse", "slug": "questrade", "name": "Questrade"},
+    {"source": "greenhouse", "slug": "faire", "name": "Faire"},
+    {"source": "greenhouse", "slug": "dropbox", "name": "Dropbox"},
+    {"source": "greenhouse", "slug": "d2l", "name": "D2L"},
+    {"source": "greenhouse", "slug": "ritual", "name": "Ritual"},
+    {"source": "lever", "slug": "achievers", "name": "Achievers"},
+    {"source": "lever", "slug": "wattpad", "name": "Wattpad"}
+  ]
+}

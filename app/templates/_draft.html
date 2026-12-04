@@ -1,0 +1,9 @@
+{% if error %}
+<div class="flash error" role="alert">{{ error }}</div>
+{% elif draft %}
+<p class="meta">Written by {{ draft.provider }} ({{ draft.model }}) on {{ draft.created_at.strftime("%b %d, %H:%M") }} UTC.
+  Read it carefully and correct anything inaccurate before you use it.</p>
+<textarea class="draft" id="draft-{{ draft.id }}">{{ draft.content }}</textarea>
+<button type="button" class="secondary outline" style="width:auto"
+        onclick="navigator.clipboard.writeText(document.getElementById('draft-{{ draft.id }}').value); this.textContent='Copied'">Copy</button>
+{% endif %}

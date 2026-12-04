@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ tabs[tab][0] }} · Job Board{% endblock %}
+{% block content %}
+<div class="tabs">
+  {% for key, (label, _) in tabs.items() %}
+  <a href="/jobs?tab={{ key }}" {% if key == tab %}aria-current="page"{% endif %}>{{ label }} ({{ counts[key] }})</a>
+  {% endfor %}
+</div>
+
+<div class="toolbar">
+  <form method="get" action="/jobs">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search title or company" aria-label="Search">
+    <select name="sort" aria-label="Sort" onchange="this.form.submit()">
+      <option value="score" {% if sort == "score" %}selected{% endif %}>Best match</option>
+      <option value="date" {% if sort == "date" %}selected{% endif %}>Newest</option>
+    </select>
+    <button type="submit" class="secondary">Search</button>
+  </form>
+  <form method="post" action="/fetch" onsubmit="this.querySelector('button').setAttribute('aria-busy','true')">
+    <button type="submit" class="outline">Fetch new jobs</button>
+  </form>
+  <small class="meta">
+    {% if last_run and last_run.finished_at %}Last fetch {{ last_run.finished_at.strftime("%b %d, %H:%M") }} UTC: {{ last_run.summary }}
+    {% else %}No fetch yet.{% endif %}
+  </small>
+</div>
+
+{% if not has_profile %}
+<article>
+  <strong>Start here:</strong> add your target job titles and keywords on your <a href="/profile">Profile</a>,
+  then press “Fetch new jobs”. Jobs are ranked against your profile.
+</article>
+{% endif %}
+
+{% for uj, job, matched, flags in rows %}
+<article class="job">
+  <header>
+    <div class="score {% if uj.score >= 60 %}high{% elif uj.score >= 35 %}mid{% endif %}" title="Match score">{{ uj.score }}</div>
+    <div style="flex: 1;">
+      <h3><a href="/jobs/{{ job.id }}">{{ job.title }}</a></h3>
+      <p class="meta">
+        {{ job.company }} · {{ job.location or "Location not given" }}
+        {% if job.salary_text %} · {{ job.salary_text }}
+        {% elif job.salary_min %} · ${{ "{:,}".format(job.salary_min) }}{% if job.salary_max and job.salary_max != job.salary_min %}–${{ "{:,}".format(job.salary_max) }}{% endif %}{% endif %}
+        · first seen {{ job.first_seen_at.strftime("%b %d") }} · {{ job.source }}
+      </p>
+      <div class="chips">
+        {% for m in matched %}<span class="chip match">{{ m }}</span>{% endfor %}
+        {% for f in flags %}<span class="chip flag">{{ flag_labels.get(f, f) }}</span>{% endfor %}
+      </div>
+      <div class="actions">
+        <a role="button" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">Open posting ↗</a>
+        {% for value, label in [("saved", "Save"), ("applied", "Mark applied"), ("hidden", "Hide")] %}
+          {% if uj.status != value %}
+          <button class="secondary outline" hx-post="/jobs/{{ job.id }}/status" hx-vals='{"status": "{{ value }}"}'
+                  hx-target="closest article" hx-swap="outerHTML">{{ label }}</button>
+          {% endif %}
+        {% endfor %}
+        {% if uj.status != "new" %}
+        <button class="secondary outline" hx-post="/jobs/{{ job.id }}/status" hx-vals='{"status": "new"}'
+                hx-target="closest article" hx-swap="outerHTML">Back to matches</button>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+</article>
+{% else %}
+<p class="meta">Nothing here yet.{% if tab == "matches" %} Try “Fetch new jobs”, or lower the minimum score on your Profile.{% endif %}</p>
+{% endfor %}
+{% endblock %}

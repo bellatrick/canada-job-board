@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · {{ job.company }}{% endblock %}
+{% block content %}
+<p><a href="/jobs">← Back to jobs</a></p>
+<article class="job">
+  <header>
+    <div class="score {% if uj.score >= 60 %}high{% elif uj.score >= 35 %}mid{% endif %}" title="Match score">{{ uj.score }}</div>
+    <div style="flex: 1;">
+      <h2 style="margin: 0 0 .2rem;">{{ job.title }}</h2>
+      <p class="meta">
+        {{ job.company }} · {{ job.location or "Location not given" }}
+        {% if job.salary_text %} · {{ job.salary_text }}
+        {% elif job.salary_min %} · ${{ "{:,}".format(job.salary_min) }}{% if job.salary_max and job.salary_max != job.salary_min %}–${{ "{:,}".format(job.salary_max) }}{% endif %}{% endif %}
+        · status: <strong>{{ status_labels[uj.status] }}</strong>
+        {% if uj.applied_at %} · applied {{ uj.applied_at.strftime("%b %d, %Y") }}{% endif %}
+      </p>
+      <div class="chips">
+        {% for m in matched %}<span class="chip match">{{ m }}</span>{% endfor %}
+        {% for f in flags %}<span class="chip flag">{{ flag_labels.get(f, f) }}</span>{% endfor %}
+      </div>
+      <div class="actions">
+        <a role="button" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">Open posting and apply ↗</a>
+        {% for value in statuses %}{% if value != uj.status %}
+        <form method="post" action="/jobs/{{ job.id }}/status" style="margin:0">
+          <input type="hidden" name="status" value="{{ value }}">
+          <button class="secondary outline">{{ status_labels[value] }}</button>
+        </form>
+        {% endif %}{% endfor %}
+      </div>
+    </div>
+  </header>
+</article>
+
+<div class="grid">
+  <section>
+    <h4>Application kit</h4>
+    {% if suggested %}
+    <p>Suggested resume: <strong>{{ suggested.name }}</strong></p>
+    {% else %}
+    <p class="meta">Add resume versions on your <a href="/profile#resumes">Profile</a> to get a suggestion here.</p>
+    {% endif %}
+
+    <details open>
+      <summary>Cover letter starter (from your template)</summary>
+      <textarea id="cover" style="min-height: 16rem; font-size: .9rem;">{{ cover_letter }}</textarea>
+      <button type="button" class="secondary outline" style="width:auto"
+              onclick="navigator.clipboard.writeText(document.getElementById('cover').value); this.textContent='Copied'">Copy</button>
+    </details>
+
+    {% if ai.enabled %}
+    <details open id="ai">
+      <summary>Draft with AI ({{ ai.provider }})</summary>
+      <form hx-post="/jobs/{{ job.id }}/draft" hx-target="#draft-area" hx-indicator="#draft-wait" hx-disabled-elt="find button">
+        <label>Resume to base it on
+          <select name="resume_id" required>
+            {% for r in resumes %}
+            <option value="{{ r.id }}" {% if suggested and suggested.id == r.id %}selected{% endif %}>{{ r.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Screening questions from the application form (optional, one per line)
+          <textarea name="questions" rows="3"></textarea>
+        </label>
+        <button type="submit" style="width:auto">Write draft</button>
+        <span id="draft-wait" class="htmx-indicator" aria-busy="true"> Writing… this can take up to a minute.</span>
+      </form>
+      <div id="draft-area">
+        {% if drafts %}{% with draft = drafts[0], error = None %}{% include "_draft.html" %}{% endwith %}{% endif %}
+      </div>
+      {% if drafts|length > 1 %}
+      <details>
+        <summary>Earlier drafts ({{ drafts|length - 1 }})</summary>
+        {% for d in drafts[1:] %}{% with draft = d, error = None %}{% include "_draft.html" %}{% endwith %}{% endfor %}
+      </details>
+      {% endif %}
+    </details>
+    {% endif %}
+
+    <h4>Notes</h4>
+    <form method="post" action="/jobs/{{ job.id }}/notes">
+      <textarea name="notes" rows="4" placeholder="Contact names, dates, follow-ups…">{{ uj.notes }}</textarea>
+      <button type="submit" class="secondary" style="width:auto">Save notes</button>
+    </form>
+  </section>
+
+  <section>
+    <h4>Posting</h4>
+    {% if job.source == "adzuna" %}
+    <p class="meta">Adzuna only provides a short preview. Open the posting for the full text.</p>
+    {% endif %}
+    <div class="description">{{ job.description or "No description available." }}</div>
+  </section>
+</div>
+{% endblock %}

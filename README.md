@@ -1,0 +1,86 @@
+# Canada Job Board
+
+A private job board for two people job hunting in the Greater Toronto Area. It collects jobs from several sources every day, ranks them against each person's profile, and tracks applications. AI drafting is optional and turns on when you add an API key.
+
+## What it does
+
+- **Collects jobs** from Adzuna (most Canadian employers and job boards) and from public company boards (Greenhouse, Lever, Ashby). Company-board jobs are kept only if they are in the GTA or remote in Canada.
+- **Ranks jobs** for each person by keyword match, from 0 to 100: target titles (up to 50), skills found in the posting (up to 40), location (10).
+- **Flags things to know** before applying: Canadian experience, CPA, French, security clearance, sponsorship, contract roles.
+- **Tracks applications**: Matches, Saved, Applied, Interviewing, Closed, Hidden, with notes per job.
+- **Suggests a resume version** for each job and fills in a cover letter starter from your template.
+- **Optional AI draft**: a fit summary, tailored resume summary, bullet edits, cover letter, and screening answers, written by Claude or OpenAI.
+
+You always submit applications yourself. The site never applies for you.
+
+## Run it on your computer
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env
+```
+
+Edit `.env` and set `SECRET_KEY`. Then add the two accounts and start the site:
+
+```bash
+.venv/bin/python -m app.cli add-user yourname "Your Name"
+.venv/bin/python -m app.cli add-user partner "Partner Name"
+.venv/bin/uvicorn app.main:app --reload
+```
+
+Open http://127.0.0.1:8000, log in, fill in your Profile, then press **Fetch new jobs**.
+
+Run the tests with `.venv/bin/python -m pytest`.
+
+## Settings
+
+All settings are environment variables (in `.env` locally, in Project Settings on Vercel).
+
+| Variable | Needed | What it does |
+|---|---|---|
+| `SECRET_KEY` | Yes | Signs login cookies. Use a long random string. |
+| `DATABASE_URL` | On Vercel | Postgres connection string. Empty locally means a SQLite file in `data/`. |
+| `CRON_SECRET` | On Vercel | Protects the daily fetch endpoint. |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Recommended | Free key from https://developer.adzuna.com. Without it only company boards are searched. |
+| `ANTHROPIC_API_KEY` | Optional | Turns on AI drafting with Claude. |
+| `OPENAI_API_KEY` | Optional | Turns on AI drafting with OpenAI. |
+| `AI_PROVIDER` | Optional | `claude` or `openai`, if both keys are set. Claude is used by default. |
+| `CLAUDE_MODEL` | Optional | Default `claude-opus-5-5`. Use `claude-sonnet-5-5` or `claude-haiku-5-5` for lower cost. |
+| `OPENAI_MODEL` | Optional | Default `gpt-5`. Set it to a model your account has. |
+
+## Deploy to Vercel
+
+1. In Vercel, choose **Add New → Project** and import this GitHub repository. No build settings are needed.
+2. Open the project's **Storage** tab and add a **Neon Postgres** database. This sets `DATABASE_URL` for you. Vercel cannot keep a SQLite file, so this step is required.
+3. In **Settings → Environment Variables**, add `SECRET_KEY`, `CRON_SECRET`, the two Adzuna values, and optionally an AI key.
+4. Redeploy so the variables take effect.
+5. Create the two accounts from your computer, pointed at the live database:
+
+```bash
+DATABASE_URL="<the Neon connection string>" .venv/bin/python -m app.cli add-user yourname "Your Name"
+```
+
+`vercel.json` schedules a fetch every day at 11:00 UTC (early morning in Toronto) through Vercel Cron.
+
+## Adding companies
+
+Edit `app/companies.json`. Each entry needs the board type and the company's name in its board URL, for example `jobs.lever.co/<slug>` or `jobs.ashbyhq.com/<slug>`. Large employers that use Workday (banks, the Big Four) have no public feed; Adzuna covers those.
+
+## Privacy
+
+The repository is public, so nothing personal lives in it. Resumes are stored as text in the database, uploaded files are not kept, and `.env`, `data/` and `resumes/` are ignored by Git. There is no sign-up page: accounts are created only with the command above.
+
+## Project layout
+
+```
+app/main.py          pages and routes
+app/models.py        database tables
+app/fetch.py         collects, de-duplicates and scores jobs
+app/scoring.py       keyword ranking and flags
+app/sources/         Adzuna and company-board fetchers
+app/ai/              optional AI drafting (claude.py, openai_provider.py, prompts.py)
+app/templates/       HTML pages
+app/cli.py           add users, set passwords, run a fetch
+api/index.py         Vercel entry point
+```

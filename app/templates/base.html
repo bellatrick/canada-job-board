@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Job Board{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+  <style>
+    :root { --pico-font-size: 100%; }
+    body > header nav { border-bottom: 1px solid var(--pico-muted-border-color); }
+    .tabs { display: flex; gap: .25rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .tabs a { padding: .35rem .8rem; border-radius: 999px; text-decoration: none; font-size: .9rem;
+              border: 1px solid var(--pico-muted-border-color); }
+    .tabs a[aria-current] { background: var(--pico-primary-background); color: var(--pico-primary-inverse);
+              border-color: transparent; }
+    .job { padding: 1rem 1.1rem; margin-bottom: .8rem; }
+    .job header { all: unset; display: flex; gap: .9rem; align-items: flex-start; }
+    .job h3 { font-size: 1.05rem; margin: 0 0 .15rem; }
+    .job h3 a { text-decoration: none; }
+    .meta { color: var(--pico-muted-color); font-size: .87rem; margin: 0; }
+    .score { flex: none; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center;
+             font-weight: 700; background: var(--pico-muted-border-color); }
+    .score.high { background: #1f8a4c; color: #fff; }
+    .score.mid { background: #c98a00; color: #fff; }
+    .chips { display: flex; gap: .3rem; flex-wrap: wrap; margin: .5rem 0 0; }
+    .chip { font-size: .75rem; padding: .1rem .5rem; border-radius: 999px;
+            background: var(--pico-code-background-color); }
+    .chip.flag { background: #fde9c8; color: #6b4300; }
+    .chip.match { background: #d9f2e3; color: #0f5130; }
+    .actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .7rem; }
+    .actions button, .actions a[role=button] { padding: .25rem .7rem; font-size: .82rem; margin: 0; width: auto; }
+    .flash { padding: .7rem 1rem; border-radius: .4rem; margin-bottom: 1rem; background: #d9f2e3; color: #0f5130; }
+    .flash.error { background: #fbdcdc; color: #7a1414; }
+    .description { white-space: pre-wrap; font-size: .93rem; }
+    .toolbar { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    .toolbar form { margin: 0; display: flex; gap: .4rem; }
+    .toolbar input, .toolbar select, .toolbar button { margin: 0; padding: .35rem .7rem; font-size: .9rem; width: auto; }
+    .htmx-indicator { display: none; }
+    .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline; }
+    textarea.draft { min-height: 28rem; font-size: .9rem; }
+    nav form { margin: 0; }
+    nav button { margin: 0; padding: .3rem .7rem; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul><li><strong>🍁 Job Board</strong></li></ul>
+      {% if user %}
+      <ul>
+        <li><a href="/jobs">Jobs</a></li>
+        <li><a href="/profile">Profile</a></li>
+        <li><small>{{ user.display_name }}</small></li>
+        <li><form method="post" action="/logout"><button class="secondary outline">Log out</button></form></li>
+      </ul>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="container">
+    {% if flash %}<div class="flash {{ flash.kind }}" role="status">{{ flash.message }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

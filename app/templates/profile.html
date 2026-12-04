@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Profile · Job Board{% endblock %}
+{% block content %}
+<h2>{{ user.display_name }}’s profile</h2>
+<p class="meta">Jobs are ranked against these settings. Saving re-ranks everything; your saved and applied jobs keep their status.</p>
+
+<form method="post" action="/profile">
+  <div class="grid">
+    <label>Target job titles (one per line)
+      <textarea name="target_titles" rows="7" placeholder="Technical Writer&#10;Staff Accountant">{{ user.target_titles }}</textarea>
+      <small>Worth up to 50 points. Also used as the Adzuna search terms.</small>
+    </label>
+    <label>Skills and keywords (one per line)
+      <textarea name="keywords" rows="7" placeholder="Power Automate&#10;internal audit">{{ user.keywords }}</textarea>
+      <small>5 points each when found in a posting, up to 40.</small>
+    </label>
+    <label>Hide jobs with these words in the title (one per line)
+      <textarea name="exclude_keywords" rows="7">{{ user.exclude_keywords }}</textarea>
+    </label>
+  </div>
+  <div class="grid">
+    <label>Minimum salary (yearly, optional)
+      <input name="min_salary" inputmode="numeric" value="{{ user.min_salary or '' }}" placeholder="65000">
+    </label>
+    <label>Minimum match score to show (0–100)
+      <input name="min_score" type="number" min="0" max="100" value="{{ user.min_score }}">
+    </label>
+    <label style="align-self: end;">
+      <input type="checkbox" name="include_remote" value="true" {% if user.include_remote %}checked{% endif %}>
+      Count remote-in-Canada jobs as a location match
+    </label>
+  </div>
+  <label>Cover letter template
+    <textarea name="cover_letter_template" rows="10">{{ user.cover_letter_template }}</textarea>
+    <small>Placeholders: {title}, {company}, {skills}, {name}.</small>
+  </label>
+  <button type="submit" style="width:auto">Save profile and re-rank</button>
+</form>
+
+<hr>
+<h3 id="resumes">Resume versions</h3>
+<p class="meta">Keep one per track (for example Audit, Accounting, Power Platform, Technical Writing).
+  Only the text is stored; the uploaded file is not kept.</p>
+{% for r in resumes %}
+<article class="job">
+  <strong>{{ r.name }}</strong>
+  <span class="meta">· {{ r.content|length }} characters{% if r.filename %} · from {{ r.filename }}{% endif %}
+    {% if r.match_keywords %} · suggested for: {{ r.match_keywords }}{% endif %}</span>
+  <details><summary>Show text</summary><div class="description">{{ r.content }}</div></details>
+  <form method="post" action="/resumes/{{ r.id }}/delete" onsubmit="return confirm('Delete this resume?')" style="margin:0">
+    <button class="secondary outline" style="width:auto; padding:.25rem .7rem; font-size:.82rem">Delete</button>
+  </form>
+</article>
+{% else %}
+<p class="meta">No resumes yet.</p>
+{% endfor %}
+
+<details {% if not resumes %}open{% endif %}>
+  <summary role="button" class="outline" style="width:auto; display:inline-block">Add a resume</summary>
+  <form method="post" action="/resumes" enctype="multipart/form-data">
+    <div class="grid">
+      <label>Name <input name="name" required placeholder="Audit resume"></label>
+      <label>Suggest for jobs mentioning (comma-separated)
+        <input name="match_keywords" placeholder="audit, internal controls, SOX">
+      </label>
+    </div>
+    <label>Upload PDF, Word (.docx) or text file <input type="file" name="file" accept=".pdf,.docx,.txt,.md"></label>
+    <label>…or paste the text <textarea name="content" rows="6"></textarea></label>
+    <button type="submit" style="width:auto">Add resume</button>
+  </form>
+</details>
+
+<hr>
+<h3>Job sources</h3>
+<ul>
+  <li><strong>Adzuna</strong> (most Canadian employers and job boards):
+    {% if adzuna_on %}on{% else %}off. Add ADZUNA_APP_ID and ADZUNA_APP_KEY to turn it on.{% endif %}</li>
+  <li><strong>Company boards</strong> (GTA and remote-Canada jobs only):
+    {% for c in companies %}{{ c.name }}{% if not loop.last %}, {% endif %}{% endfor %}</li>
+  <li><strong>AI drafting</strong>:
+    {% if ai.enabled %}on, using {{ ai.provider }} ({{ ai.model }}){% else %}off. Add ANTHROPIC_API_KEY or OPENAI_API_KEY to turn it on.{% endif %}</li>
+</ul>
+{% endblock %}
