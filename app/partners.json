@@ -160,6 +160,46 @@
       "email_source": "",
       "careers_url": "",
       "notes": "No public email found."
+    },
+    {
+      "name": "Qixas Group",
+      "city": "Toronto, ON",
+      "focus": "Business Central, Dynamics 365 Sales, Power Platform",
+      "website": "https://www.qixas.com",
+      "email": "sales@qixas.com",
+      "email_source": "https://www.pr.com/press-release/768380",
+      "careers_url": "",
+      "notes": "Address comes from the company's own 2018 press release, so check it's still current. Office at 1 Dundas St W."
+    },
+    {
+      "name": "Convverge",
+      "city": "Toronto, ON",
+      "focus": "Power Platform, SharePoint, Azure, Power BI",
+      "website": "https://convverge.com",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Offices in Calgary, Toronto and Vancouver, and often hiring Power Platform developers. No public email found."
+    },
+    {
+      "name": "Synchroworks",
+      "city": "Toronto, ON",
+      "focus": "Business Central, finance and operations systems",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Office at 295 The West Mall (Etobicoke). No public email found."
+    },
+    {
+      "name": "Engelen Information Solutions",
+      "city": "Ontario",
+      "focus": "Business Central for chemical and life science companies",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Small Ontario partner; exact city not confirmed. Fits an accounting or ERP background."
     }
   ]
 }
