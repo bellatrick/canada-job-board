@@ -74,7 +74,7 @@ The repository is public, so nothing personal lives in it. Resumes are stored as
 ## Project layout
 
 ```
-app/main.py          pages and routes
+app/main.py          pages and routes (also the Vercel entry point)
 app/models.py        database tables
 app/fetch.py         collects, de-duplicates and scores jobs
 app/scoring.py       keyword ranking and flags
@@ -82,5 +82,5 @@ app/sources/         Adzuna and company-board fetchers
 app/ai/              optional AI drafting (claude.py, openai_provider.py, prompts.py)
 app/templates/       HTML pages
 app/cli.py           add users, set passwords, run a fetch
-api/index.py         Vercel entry point
+vercel.json          Vercel settings (time limit, daily fetch)
 ```

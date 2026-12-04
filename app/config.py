@@ -1,6 +1,7 @@
 """Settings, read from environment variables (and a local .env file)."""
 
 import os
+import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -28,7 +29,8 @@ def _database_url() -> str:
 
 
 DATABASE_URL = _database_url()
-SECRET_KEY = os.getenv("SECRET_KEY") or "dev-only-insecure-key"
+# With no SECRET_KEY set, use a random one: safe, but logins reset whenever the app restarts.
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_urlsafe(32)
 CRON_SECRET = os.getenv("CRON_SECRET", "")
 
 ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
