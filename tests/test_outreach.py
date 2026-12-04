@@ -87,3 +87,12 @@ def test_seed_is_idempotent_and_emails_are_valid():
         for company in session.exec(select(Company)):
             assert not company.email or ox.is_valid_email(company.email), company.name
             assert not company.email or company.email_source, f"{company.name} email needs a source"
+
+
+def test_send_button_needs_a_readable_password():
+    assert not ox.can_send(OutreachSettings(user_id=1))
+    assert not ox.can_send(OutreachSettings(user_id=1, gmail_address="me@gmail.com"))
+    assert not ox.can_send(OutreachSettings(user_id=1, gmail_address="me@gmail.com",
+                                            gmail_app_password="unreadable-token"))
+    assert ox.can_send(OutreachSettings(user_id=1, gmail_address="me@gmail.com",
+                                        gmail_app_password=ox.encrypt_secret("abcdabcdabcdabcd")))

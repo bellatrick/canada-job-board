@@ -126,7 +126,12 @@ def normalize_app_password(value: str) -> str:
 
 
 def can_send(settings: OutreachSettings) -> bool:
-    return bool(settings.gmail_address and settings.gmail_app_password)
+    """True only when a Gmail address is saved and its app password can still be read."""
+    return bool(
+        settings.gmail_address
+        and settings.gmail_app_password
+        and decrypt_secret(settings.gmail_app_password) is not None
+    )
 
 
 # ---------- Sending ----------
