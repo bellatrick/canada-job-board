@@ -29,6 +29,9 @@ FLAG_LABELS = {code: label for code, (_, label) in FLAG_PATTERNS.items()} | {
 }
 
 
+WEAK_MATCH_CAP = 20
+
+
 @dataclass
 class Score:
     score: int
@@ -61,7 +64,12 @@ def title_score(job_title: str, target: str) -> float:
         return 1.0
     target_words = set(tt.split()) - GENERIC_TITLE_WORDS or set(tt.split())
     overlap = target_words & set(jt.split())
-    return 0.8 * len(overlap) / len(target_words)
+    share = len(overlap) / len(target_words)
+    # Sharing only one word of a longer title ("Platform Engineer" vs "Power Platform
+    # Developer") is not a match.
+    if len(target_words) > 1 and share <= 0.5:
+        return 0.0
+    return 0.8 * share
 
 
 def score_job(job: Job, user: User) -> Score:
@@ -108,6 +116,12 @@ def score_job(job: Job, user: User) -> Score:
     for code, (pattern, _) in FLAG_PATTERNS.items():
         if re.search(pattern, raw_text):
             flags.append(code)
+
+    # A job whose title matches none of the target titles needs strong keyword
+    # evidence (three or more skills) to be shown; otherwise it stays under the
+    # default cut-off. This keeps unrelated roles out of the list.
+    if best_title < 0.5 and len(kw_hits) < 3:
+        points = min(points, WEAK_MATCH_CAP)
 
     return Score(max(0, min(100, round(points))), matched, flags)
 

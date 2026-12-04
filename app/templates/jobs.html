@@ -36,6 +36,15 @@
   </small>
 </div>
 
+<details class="meta" style="margin-bottom: 1rem;">
+  <summary>What does the number on each job mean?</summary>
+  It is a <strong>match score out of 100</strong> against your Profile; higher means a closer fit.
+  Up to 50 points when the job title matches one of your target titles, 5 points for each of your
+  skills found in the posting (up to 40), and 10 points for a Greater Toronto Area or remote-in-Canada location.
+  Green is 60 or more, amber is 35 to 59. Jobs under your minimum score ({{ user.min_score }}) are not shown.
+  The green tags under a job show what matched.
+</details>
+
 {% if not has_profile %}
 <article>
   <strong>Start here:</strong> add your target job titles and keywords on your <a href="/profile">Profile</a>,
@@ -46,7 +55,7 @@
 {% for uj, job, matched, flags in rows %}
 <article class="job">
   <header>
-    <div class="score {% if uj.score >= 60 %}high{% elif uj.score >= 35 %}mid{% endif %}" title="Match score">{{ uj.score }}</div>
+    <div class="scorebox"><div class="score {% if uj.score >= 60 %}high{% elif uj.score >= 35 %}mid{% endif %}" title="Match score out of 100">{{ uj.score }}</div><small>match</small></div>
     <div style="flex: 1;">
       <h3><a href="/jobs/{{ job.id }}">{{ job.title }}</a></h3>
       <p class="meta">

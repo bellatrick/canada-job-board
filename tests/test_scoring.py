@@ -44,7 +44,11 @@ def test_exclude_matches_whole_words_only():
 
 def test_partial_title_overlap():
     assert title_score("Senior Technical Writer", "Technical Writer") == 1.0
-    assert 0 < title_score("Technical Editor", "Technical Writer") < 1.0
+    assert 0 < title_score("Writer, Technical Documentation", "Technical Writer") < 1.0
+    assert title_score("Technical Support Representative", "Technical Writer") == 0
+    assert title_score("Senior Platform Engineer", "Power Platform Developer") == 0
+    assert 0 < title_score("Power Platform Consultant", "Power Platform Developer") < 1.0
+    assert 0 < title_score("Senior Accountant", "Staff Accountant") < 1.0
     assert title_score("Line Cook", "Technical Writer") == 0
 
 
@@ -101,3 +105,16 @@ def test_cover_letter_fill():
     text = fill_cover_letter("{title} at {company}: {skills}. {name}", make_job(), make_user(),
                              ["Technical Writer", "documentation", "IFRS"])
     assert text == "Technical Writer at Acme: documentation and IFRS. Test User"
+
+
+def test_unrelated_title_with_few_keywords_stays_below_cutoff():
+    job = make_job(title="Software Engineer, Cloud", description="Write documentation. Uses IFRS data.")
+    user = make_user()
+    assert score_job(job, user).score < user.min_score
+
+
+def test_unrelated_title_with_many_keywords_is_shown():
+    job = make_job(title="Business Systems Analyst",
+                   description="Build Power Automate flows, support internal audit, write documentation.")
+    user = make_user()
+    assert score_job(job, user).score >= user.min_score

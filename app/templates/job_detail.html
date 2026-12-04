@@ -4,7 +4,7 @@
 <p><a href="/jobs">← Back to jobs</a></p>
 <article class="job">
   <header>
-    <div class="score {% if uj.score >= 60 %}high{% elif uj.score >= 35 %}mid{% endif %}" title="Match score">{{ uj.score }}</div>
+    <div class="scorebox"><div class="score {% if uj.score >= 60 %}high{% elif uj.score >= 35 %}mid{% endif %}" title="Match score out of 100">{{ uj.score }}</div><small>match</small></div>
     <div style="flex: 1;">
       <h2 style="margin: 0 0 .2rem;">{{ job.title }}</h2>
       <p class="meta">
