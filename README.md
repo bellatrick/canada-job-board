@@ -29,7 +29,7 @@ Edit `.env` and set `SECRET_KEY`. Then add the two accounts and start the site:
 .venv/bin/uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000, log in, fill in your Profile, then press **Fetch new jobs**.
+Open http://127.0.0.1:8000, log in, fill in your Profile, then press **Fetch and update jobs**.
 
 Run the tests with `.venv/bin/python -m pytest`.
 

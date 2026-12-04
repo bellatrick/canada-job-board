@@ -18,7 +18,7 @@
     <button type="submit" class="secondary">Search</button>
   </form>
   <form method="post" action="/fetch" onsubmit="this.querySelector('button').setAttribute('aria-busy','true')">
-    <button type="submit" class="outline">Fetch new jobs</button>
+    <button type="submit" title="Check every source for new jobs and refresh existing ones">↻ Fetch and update jobs</button>
   </form>
   <small class="meta">
     {% if last_run and last_run.finished_at %}Last fetch {{ last_run.finished_at.strftime("%b %d, %H:%M") }} UTC: {{ last_run.summary }}
@@ -29,7 +29,7 @@
 {% if not has_profile %}
 <article>
   <strong>Start here:</strong> add your target job titles and keywords on your <a href="/profile">Profile</a>,
-  then press “Fetch new jobs”. Jobs are ranked against your profile.
+  then press “Fetch and update jobs”. Jobs are ranked against your profile.
 </article>
 {% endif %}
 
@@ -66,6 +66,6 @@
   </header>
 </article>
 {% else %}
-<p class="meta">Nothing here yet.{% if tab == "matches" %} Try “Fetch new jobs”, or lower the minimum score on your Profile.{% endif %}</p>
+<p class="meta">Nothing here yet.{% if tab == "matches" %} Try “Fetch and update jobs”, or lower the minimum score on your Profile.{% endif %}</p>
 {% endfor %}
 {% endblock %}

@@ -12,7 +12,7 @@ from sqlmodel import Session, select
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import ai, config
-from .auth import LoginRequired, current_user, verify_password
+from .auth import LoginRequired, current_user, hash_password, verify_password
 from .db import get_session
 from .fetch import load_companies, rescore_user, run_fetch
 from .models import STATUSES, Draft, FetchRun, Job, Resume, User, UserJob, utcnow
@@ -43,6 +43,7 @@ STATUS_LABELS = {
     "offer": "Offer", "rejected": "Rejected", "hidden": "Hidden",
 }
 MAX_RESUME_BYTES = 5 * 1024 * 1024
+MIN_PASSWORD_LENGTH = 10
 
 
 @app.exception_handler(LoginRequired)
@@ -300,6 +301,24 @@ def delete_resume(request: Request, resume_id: int, user: User = Depends(current
         session.commit()
         flash(request, "Resume deleted.")
     return RedirectResponse("/profile#resumes", status_code=303)
+
+
+@app.post("/password")
+def change_password(request: Request, current_password: str = Form(...), new_password: str = Form(...),
+                    confirm_password: str = Form(...), user: User = Depends(current_user),
+                    session: Session = Depends(get_session)):
+    if not verify_password(current_password, user.password_hash):
+        flash(request, "Your current password is wrong.", "error")
+    elif len(new_password) < MIN_PASSWORD_LENGTH:
+        flash(request, f"The new password needs at least {MIN_PASSWORD_LENGTH} characters.", "error")
+    elif new_password != confirm_password:
+        flash(request, "The two new passwords don't match.", "error")
+    else:
+        user.password_hash = hash_password(new_password)
+        session.add(user)
+        session.commit()
+        flash(request, "Password changed.")
+    return RedirectResponse("/profile#password", status_code=303)
 
 
 # ---------- Fetching ----------
