@@ -30,6 +30,7 @@ def _database_url() -> str:
 
 DATABASE_URL = _database_url()
 # With no SECRET_KEY set, use a random one: safe, but logins reset whenever the app restarts.
+SECRET_KEY_SET = bool(os.getenv("SECRET_KEY"))
 SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_urlsafe(32)
 CRON_SECRET = os.getenv("CRON_SECRET", "")
 

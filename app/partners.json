@@ -1,0 +1,165 @@
+{
+  "_about": "Microsoft partners in Ontario for cold outreach. Emails are only ones a company publishes itself (its website or its own documents). Leave email empty when none is published; the page then points to the company's contact or careers page. Gathered December 2026; check before relying on it.",
+  "companies": [
+    {
+      "name": "Alphavima Technologies",
+      "city": "Mississauga, ON",
+      "focus": "Power Platform, Dynamics 365, Copilot Studio (Solutions Partner for Business Applications)",
+      "website": "https://alphavima.com",
+      "email": "sales@alphavima.com",
+      "email_source": "https://alphavima.com/power-platform/power-platform-partner-in-hamilton-on/",
+      "careers_url": "https://alphavima.com/careers/",
+      "notes": "Sales inbox; ask them to pass it to hiring."
+    },
+    {
+      "name": "ProServeIT",
+      "city": "Oakville, ON",
+      "focus": "Microsoft 365, Power Platform, Azure, managed services",
+      "website": "https://www.proserveit.com",
+      "email": "hello@proserveit.com",
+      "email_source": "https://www.proserveit.com/contact/",
+      "careers_url": "https://www.proserveit.com/about-us/careers",
+      "notes": "Oakville is about 20 minutes from Hamilton."
+    },
+    {
+      "name": "V51",
+      "city": "Toronto, ON",
+      "focus": "SharePoint, Microsoft 365, Power Platform consulting",
+      "website": "https://www.v51.com",
+      "email": "contact@v51.com",
+      "email_source": "https://www.v51.com/services/sharepoint-consulting/",
+      "careers_url": "",
+      "notes": "Clients include Sunnybrook and the Ontario Government."
+    },
+    {
+      "name": "Whitecap Canada",
+      "city": "Toronto, ON",
+      "focus": "Power Platform, Dynamics 365 CRM, SharePoint, custom software",
+      "website": "https://www.whitecapcanada.com",
+      "email": "sales@whitecapcanada.com",
+      "email_source": "https://www.whitecapcanada.com/privacy-policy/",
+      "careers_url": "https://www.whitecapcanada.com/careers/",
+      "notes": "Sales inbox; their careers page may list a better contact."
+    },
+    {
+      "name": "Gestisoft",
+      "city": "Toronto, ON",
+      "focus": "Dynamics 365, Business Central, Microsoft 365, Copilot",
+      "website": "https://www.gestisoft.com",
+      "email": "info@gestisoft.com",
+      "email_source": "https://www.gestisoft.com/en/contact",
+      "careers_url": "",
+      "notes": "Head office is in Montreal; Toronto office at 229 Yonge St. Bilingual delivery."
+    },
+    {
+      "name": "360 Visibility",
+      "city": "Vaughan, ON",
+      "focus": "Business Central, Microsoft 365, Power Platform, Copilot",
+      "website": "https://www.360visibility.com",
+      "email": "info@360visibility.com",
+      "email_source": "https://query.prod.cms.rt.microsoft.com/cms/api/am/binary/RE4ItZc",
+      "careers_url": "",
+      "notes": ""
+    },
+    {
+      "name": "Endeavour Solutions (Endeavor4)",
+      "city": "Mississauga, ON",
+      "focus": "Dynamics 365 ERP and CRM, Power Platform, Microsoft 365",
+      "website": "https://www.endeavoursolutions.ca",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "No public email found. Look for a contact form or careers page on their site, or find the Power Platform director on LinkedIn."
+    },
+    {
+      "name": "Purely CRM (Endeavor4)",
+      "city": "Toronto, ON",
+      "focus": "Dynamics 365 Customer Engagement, Power Platform",
+      "website": "https://www.purelycrm.com",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "CRM team of Endeavour Solutions, with consultants in Toronto. No public email found."
+    },
+    {
+      "name": "Envision IT",
+      "city": "Mississauga, ON",
+      "focus": "SharePoint, Microsoft 365, Power Platform, forms and workflows",
+      "website": "https://www.envisionit.com",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "No email published on their own site that I could confirm. Use their contact page."
+    },
+    {
+      "name": "DataInvent Systems",
+      "city": "Mississauga, ON",
+      "focus": "Dynamics 365, Power Platform, Copilot, managed IT",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "No public email found."
+    },
+    {
+      "name": "Rand Group",
+      "city": "Toronto, ON",
+      "focus": "Dynamics 365, Business Central, Power Platform, Azure",
+      "website": "https://www.randgroup.com",
+      "email": "",
+      "email_source": "",
+      "careers_url": "https://www.randgroup.com/careers/",
+      "notes": "US-based with a Toronto team. Use the careers page."
+    },
+    {
+      "name": "CrucialLogics",
+      "city": "Toronto, ON",
+      "focus": "Microsoft 365, Modern Work, security, migrations",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "https://ats.rippling.com/cruciallogics/jobs/3ceda514-9ca3-4c7e-978c-5f1ce09b300a",
+      "notes": "Office at 60 Atlantic Ave, Toronto. No public email found."
+    },
+    {
+      "name": "F12.net",
+      "city": "Hamilton, ON",
+      "focus": "Managed IT, Microsoft 365, Copilot, cloud",
+      "website": "https://f12.net/locations/hamilton/",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Serves Hamilton from its Cambridge (Waterloo) office. Their published email is a support line, so use the careers page instead."
+    },
+    {
+      "name": "ShanVri Digital",
+      "city": "Hamilton, ON",
+      "focus": "SharePoint intranets, Power BI, Power Apps",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Listed among Hamilton IT companies on Clutch; small firm founded 2020. Confirm the location first."
+    },
+    {
+      "name": "Deep Shah IT Consulting",
+      "city": "Hamilton, ON",
+      "focus": "Microsoft 365, SharePoint, Intune, workflow automation",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "Very small, new firm (2026) serving the Greater Toronto and Hamilton Area."
+    },
+    {
+      "name": "Dynamics Square",
+      "city": "Toronto, ON",
+      "focus": "Dynamics 365, Business Central, Power BI",
+      "website": "",
+      "email": "",
+      "email_source": "",
+      "careers_url": "",
+      "notes": "No public email found."
+    }
+  ]
+}

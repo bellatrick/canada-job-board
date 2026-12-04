@@ -15,7 +15,9 @@ from . import ai, config
 from .auth import LoginRequired, current_user, hash_password, verify_password
 from .db import get_session
 from .fetch import load_companies, rescore_user, run_fetch
-from .models import STATUSES, Draft, FetchRun, Job, Resume, User, UserJob, utcnow
+from . import outreach as ox
+from .models import (OUTREACH_STATUSES, STATUSES, Company, Draft, FetchRun, Job, Outreach, Resume,
+                     User, UserJob, utcnow)
 from .resume_text import ResumeError, extract_text
 from .scoring import FLAG_LABELS, fill_cover_letter, lines, score_job, suggest_resume
 from .sources import adzuna
@@ -42,6 +44,11 @@ STATUS_LABELS = {
     "new": "New", "saved": "Saved", "applied": "Applied", "interviewing": "Interviewing",
     "offer": "Offer", "rejected": "Rejected", "hidden": "Hidden",
 }
+OUTREACH_STATUS_LABELS = {
+    "not_contacted": "Not contacted", "emailed": "Emailed", "follow_up": "Follow up",
+    "replied": "Replied", "not_interested": "Not interested",
+}
+AREA_LABELS = {"hamilton": "Hamilton area", "gta": "Toronto area", "elsewhere_ontario": "Elsewhere in Ontario"}
 MAX_RESUME_BYTES = 5 * 1024 * 1024
 MIN_PASSWORD_LENGTH = 10
 
@@ -347,3 +354,178 @@ def cron_fetch(request: Request, session: Session = Depends(get_session)):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
     run = run_fetch(session)
     return {"ok": True, "summary": run.summary}
+
+
+# ---------- Cold outreach ----------
+
+def _get_outreach(session: Session, user: User, company_id: int) -> tuple[Outreach, Company]:
+    company = session.get(Company, company_id)
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    row = session.exec(select(Outreach).where(Outreach.user_id == user.id,
+                                              Outreach.company_id == company_id)).first()
+    if not row:
+        row = Outreach(user_id=user.id, company_id=company_id)
+        session.add(row)
+        session.commit()
+        session.refresh(row)
+    return row, company
+
+
+@app.get("/outreach", response_class=HTMLResponse)
+def outreach_page(request: Request, area: str = "", status: str = "",
+                  user: User = Depends(current_user), session: Session = Depends(get_session)):
+    ox.seed_companies(session)
+    mine = {o.company_id: o for o in session.exec(select(Outreach).where(Outreach.user_id == user.id))}
+    rows = []
+    for company in session.exec(select(Company).order_by(Company.name)):
+        o = mine.get(company.id)
+        st = o.status if o else "not_contacted"
+        c_area = ox.company_area(company)
+        if (area and c_area != area) or (status and st != status):
+            continue
+        email = (o.contact_email if o and o.contact_email else company.email)
+        rows.append((company, o, st, c_area, email))
+    order = {"hamilton": 0, "gta": 1, "elsewhere_ontario": 2}
+    rows.sort(key=lambda r: (order[r[3]], r[0].name.lower()))
+    return render(request, "outreach.html", user, rows=rows, area=area, status=status,
+                  area_labels=AREA_LABELS, outreach_labels=OUTREACH_STATUS_LABELS,
+                  can_send=ox.can_send(ox.get_settings(session, user)))
+
+
+@app.post("/outreach/companies")
+def add_company(request: Request, name: str = Form(...), city: str = Form(""), focus: str = Form(""),
+                website: str = Form(""), email: str = Form(""), careers_url: str = Form(""),
+                user: User = Depends(current_user), session: Session = Depends(get_session)):
+    name = name.strip()
+    email = email.strip()
+    if not name:
+        flash(request, "Give the company a name.", "error")
+    elif email and not ox.is_valid_email(email):
+        flash(request, "That email address doesn't look right.", "error")
+    elif session.exec(select(Company).where(func.lower(Company.name) == name.lower())).first():
+        flash(request, f"{name} is already on the list.", "error")
+    else:
+        company = Company(name=name, city=city.strip(), focus=focus.strip(), website=website.strip(),
+                          email=email, careers_url=careers_url.strip(), added_by=user.id,
+                          notes=f"Added by {user.display_name}.")
+        session.add(company)
+        session.commit()
+        flash(request, f"Added {name}.")
+        return RedirectResponse(f"/outreach/{company.id}", status_code=303)
+    return RedirectResponse("/outreach", status_code=303)
+
+
+@app.get("/outreach/settings", response_class=HTMLResponse)
+def outreach_settings_page(request: Request, user: User = Depends(current_user),
+                           session: Session = Depends(get_session)):
+    settings = ox.get_settings(session, user)
+    password_ok = bool(settings.gmail_app_password) and ox.decrypt_secret(settings.gmail_app_password) is not None
+    return render(request, "outreach_settings.html", user, settings=settings, password_ok=password_ok,
+                  secret_key_set=config.SECRET_KEY_SET)
+
+
+@app.post("/outreach/settings")
+def save_outreach_settings(request: Request, subject_template: str = Form(""), body_template: str = Form(""),
+                           gmail_address: str = Form(""), gmail_app_password: str = Form(""),
+                           remove_password: bool = Form(False),
+                           user: User = Depends(current_user), session: Session = Depends(get_session)):
+    settings = ox.get_settings(session, user)
+    if subject_template.strip():
+        settings.subject_template = " ".join(subject_template.split())
+    if body_template.strip():
+        settings.body_template = body_template.strip()
+    address = gmail_address.strip().lower()
+    if address and not ox.is_valid_email(address):
+        flash(request, "That Gmail address doesn't look right.", "error")
+        return RedirectResponse("/outreach/settings", status_code=303)
+    settings.gmail_address = address
+    password = ox.normalize_app_password(gmail_app_password)
+    if remove_password:
+        settings.gmail_app_password = ""
+    elif password:
+        if len(password) != 16:
+            flash(request, "A Gmail app password is 16 letters. Copy it again from your Google account.", "error")
+            return RedirectResponse("/outreach/settings", status_code=303)
+        settings.gmail_app_password = ox.encrypt_secret(password)
+    session.add(settings)
+    session.commit()
+    flash(request, "Outreach settings saved.")
+    return RedirectResponse("/outreach/settings", status_code=303)
+
+
+@app.get("/outreach/{company_id}", response_class=HTMLResponse)
+def outreach_company(request: Request, company_id: int, user: User = Depends(current_user),
+                     session: Session = Depends(get_session)):
+    row, company = _get_outreach(session, user, company_id)
+    settings = ox.get_settings(session, user)
+    to = row.contact_email or company.email
+    subject = ox.fill_template(settings.subject_template, user=user, company=company, contact_name=row.contact_name)
+    body = ox.fill_template(settings.body_template, user=user, company=company, contact_name=row.contact_name)
+    return render(request, "outreach_company.html", user, row=row, company=company, to=to,
+                  subject=subject, body=body, can_send=ox.can_send(settings),
+                  area_label=AREA_LABELS[ox.company_area(company)],
+                  statuses=OUTREACH_STATUSES, outreach_labels=OUTREACH_STATUS_LABELS)
+
+
+@app.post("/outreach/{company_id}/details")
+def save_outreach_details(request: Request, company_id: int, status: str = Form("not_contacted"),
+                          contact_name: str = Form(""), contact_email: str = Form(""), notes: str = Form(""),
+                          user: User = Depends(current_user), session: Session = Depends(get_session)):
+    row, _ = _get_outreach(session, user, company_id)
+    contact_email = contact_email.strip()
+    if contact_email and not ox.is_valid_email(contact_email):
+        flash(request, "That email address doesn't look right.", "error")
+        return RedirectResponse(f"/outreach/{company_id}", status_code=303)
+    if status in OUTREACH_STATUSES:
+        row.status = status
+    row.contact_name = contact_name.strip()
+    row.contact_email = contact_email
+    row.notes = notes
+    row.updated_at = utcnow()
+    session.add(row)
+    session.commit()
+    flash(request, "Saved.")
+    return RedirectResponse(f"/outreach/{company_id}", status_code=303)
+
+
+def _mark_emailed(session: Session, row: Outreach) -> None:
+    row.status = "emailed"
+    row.last_emailed_at = utcnow()
+    row.updated_at = utcnow()
+    session.add(row)
+    session.commit()
+
+
+@app.post("/outreach/{company_id}/mark-emailed")
+def mark_emailed(request: Request, company_id: int, user: User = Depends(current_user),
+                 session: Session = Depends(get_session)):
+    row, company = _get_outreach(session, user, company_id)
+    _mark_emailed(session, row)
+    flash(request, f"Marked {company.name} as emailed.")
+    return RedirectResponse(f"/outreach/{company_id}", status_code=303)
+
+
+@app.post("/outreach/{company_id}/send")
+async def send_outreach(request: Request, company_id: int, to: str = Form(...), subject: str = Form(...),
+                        body: str = Form(...), attachment: UploadFile | None = File(None),
+                        user: User = Depends(current_user), session: Session = Depends(get_session)):
+    row, company = _get_outreach(session, user, company_id)
+    settings = ox.get_settings(session, user)
+    file = None
+    if attachment and attachment.filename:
+        data = await attachment.read(MAX_RESUME_BYTES + 1)
+        if len(data) > MAX_RESUME_BYTES:
+            flash(request, "The attachment is larger than 5 MB.", "error")
+            return RedirectResponse(f"/outreach/{company_id}", status_code=303)
+        file = (Path(attachment.filename).name, data, attachment.content_type or "application/octet-stream")
+    try:
+        ox.send_via_gmail(settings, user.display_name, to, subject, body, attachment=file)
+    except ox.OutreachError as exc:
+        flash(request, str(exc), "error")
+        return RedirectResponse(f"/outreach/{company_id}", status_code=303)
+    if to.strip().lower() != (company.email or "").lower():
+        row.contact_email = to.strip()
+    _mark_emailed(session, row)
+    flash(request, f"Sent to {to.strip()} from {settings.gmail_address}. It's in your Gmail Sent folder.")
+    return RedirectResponse(f"/outreach/{company_id}", status_code=303)

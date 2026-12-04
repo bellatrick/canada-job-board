@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Email settings · Outreach{% endblock %}
+{% block content %}
+<p><a href="/outreach">← Outreach</a></p>
+<h2>Email settings</h2>
+
+<form method="post" action="/outreach/settings">
+  <h3>Your template</h3>
+  <p class="meta">Placeholders: {name} (you), {company}, {focus} (what they do), {contact} (contact name, or "Hiring Team").</p>
+  <label>Subject <input name="subject_template" value="{{ settings.subject_template }}"></label>
+  <label>Message <textarea name="body_template" rows="14">{{ settings.body_template }}</textarea></label>
+
+  <h3>One-click sending from Gmail (optional)</h3>
+  <p class="meta">Without this you can still use "Open in Gmail" on each company, which opens a ready-to-send draft.
+    With it, the app sends the email from your own Gmail account and a copy appears in your Sent folder.</p>
+  <details>
+    <summary>How to get a Gmail app password</summary>
+    <ol>
+      <li>Turn on 2-Step Verification for your Google account, if it isn't on already.</li>
+      <li>Go to <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>,
+        type a name such as "Job Board", and create it.</li>
+      <li>Copy the 16-letter password Google shows and paste it below. You can remove it here, or delete it in your Google account, at any time.</li>
+    </ol>
+  </details>
+  {% if not secret_key_set %}
+  <p class="flash error">The app has no SECRET_KEY set, so a saved app password stops working whenever the app restarts.
+    Set SECRET_KEY in the hosting settings first (see README).</p>
+  {% endif %}
+  <div class="grid">
+    <label>Gmail address <input name="gmail_address" type="email" value="{{ settings.gmail_address }}" placeholder="you@gmail.com" autocomplete="email"></label>
+    <label>App password
+      <input name="gmail_app_password" type="password" autocomplete="new-password"
+             placeholder="{% if password_ok %}Saved. Leave empty to keep it{% elif settings.gmail_app_password %}Saved but unreadable: enter it again{% else %}16 letters{% endif %}">
+    </label>
+  </div>
+  {% if settings.gmail_app_password %}
+  <label><input type="checkbox" name="remove_password" value="true"> Remove my saved app password</label>
+  {% endif %}
+  <button type="submit" style="width:auto">Save settings</button>
+</form>
+<p class="meta">The app password is stored encrypted and is never shown again. The app only uses it to send the emails you click Send on, but an app password can open your Gmail, so remove it here and in your Google account if you stop using this.</p>
+{% endblock %}

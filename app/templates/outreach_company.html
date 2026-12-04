@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ company.name }} · Outreach{% endblock %}
+{% block content %}
+<p><a href="/outreach">← All companies</a></p>
+<h2>{{ company.name }}</h2>
+<p class="meta">{{ company.city }} · {{ area_label }} · {{ company.focus }}</p>
+<div class="chips">
+  <span class="chip">{{ outreach_labels[row.status] }}</span>
+  {% if row.last_emailed_at %}<span class="chip">Last emailed {{ row.last_emailed_at.strftime('%b %d, %Y') }}</span>{% endif %}
+</div>
+<p class="meta" style="margin-top:.7rem">
+  {% if company.website %}<a href="{{ company.website }}" target="_blank" rel="noopener">Website</a>{% endif %}
+  {% if company.careers_url %} · <a href="{{ company.careers_url }}" target="_blank" rel="noopener">Careers page</a>{% endif %}
+  {% if company.email_source %} · <a href="{{ company.email_source }}" target="_blank" rel="noopener">Where the email was found</a>{% endif %}
+</p>
+{% if company.notes %}<p class="meta">{{ company.notes }}</p>{% endif %}
+
+<h3>Write the email</h3>
+{% if not to %}
+<p class="flash error">This company doesn't publish an email address. Check their website or careers page, or find
+  the right person on LinkedIn, then type the address below.</p>
+{% endif %}
+<form id="compose" method="post" action="/outreach/{{ company.id }}/send" enctype="multipart/form-data">
+  <label>To <input name="to" id="to" type="email" value="{{ to }}" required></label>
+  <label>Subject <input name="subject" id="subject" value="{{ subject }}" required></label>
+  <label>Message
+    <textarea name="body" id="body" rows="14" required>{{ body }}</textarea>
+    <small>Replace anything in [square brackets] before sending. Change your template in
+      <a href="/outreach/settings">email settings</a>.</small>
+  </label>
+  {% if can_send %}
+  <label>Attach your resume (optional, PDF or Word, up to 5 MB)
+    <input type="file" name="attachment" accept=".pdf,.doc,.docx">
+  </label>
+  {% endif %}
+  <div class="actions">
+    {% if can_send %}
+    <button type="submit" onclick="return checkBrackets() && confirm('Send this email to ' + document.getElementById('to').value + ' from your Gmail?')">Send from my Gmail</button>
+    {% endif %}
+    <a role="button" class="{% if can_send %}secondary outline{% endif %}" href="#" id="gmail-link" target="_blank" rel="noopener" onclick="return openDraft('gmail')">Open in Gmail</a>
+    <a role="button" class="secondary outline" href="#" id="mail-link" onclick="return openDraft('mailto')">Open in mail app</a>
+  </div>
+  {% if not can_send %}
+  <p class="meta">"Open in Gmail" starts a ready-to-send draft. To send with one click from here instead,
+    add a Gmail app password in <a href="/outreach/settings">email settings</a>.</p>
+  {% endif %}
+</form>
+<form method="post" action="/outreach/{{ company.id }}/mark-emailed" style="margin-top:.5rem">
+  <button class="secondary outline" style="width:auto; padding:.25rem .7rem; font-size:.82rem">I sent it from Gmail: mark as emailed</button>
+</form>
+
+<script>
+function fields() {
+  return {
+    to: document.getElementById('to').value.trim(),
+    su: document.getElementById('subject').value,
+    body: document.getElementById('body').value,
+  };
+}
+function checkBrackets() {
+  if (/\[[^\]]+\]/.test(document.getElementById('body').value)) {
+    return confirm('Your message still has text in [square brackets]. Send anyway?');
+  }
+  return true;
+}
+function openDraft(kind) {
+  const f = fields();
+  if (!f.to) { alert('Add an email address first.'); return false; }
+  if (!checkBrackets()) return false;
+  const enc = encodeURIComponent;
+  const url = kind === 'gmail'
+    ? 'https://mail.google.com/mail/?view=cm&fs=1&to=' + enc(f.to) + '&su=' + enc(f.su) + '&body=' + enc(f.body)
+    : 'mailto:' + enc(f.to).replace('%40', '@') + '?subject=' + enc(f.su) + '&body=' + enc(f.body);
+  window.open(url, kind === 'gmail' ? '_blank' : '_self');
+  return false;
+}
+</script>
+
+<hr>
+<h3>Your notes</h3>
+<form method="post" action="/outreach/{{ company.id }}/details">
+  <div class="grid">
+    <label>Status
+      <select name="status">
+        {% for s in statuses %}<option value="{{ s }}" {% if row.status == s %}selected{% endif %}>{{ outreach_labels[s] }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Contact name (optional) <input name="contact_name" value="{{ row.contact_name }}" placeholder="Used in the greeting"></label>
+    <label>Better email for this company (optional) <input name="contact_email" type="email" value="{{ row.contact_email }}"></label>
+  </div>
+  <label>Notes <textarea name="notes" rows="4">{{ row.notes }}</textarea></label>
+  <button type="submit" style="width:auto">Save</button>
+</form>
+{% endblock %}

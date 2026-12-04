@@ -9,6 +9,7 @@ A private job board for two people job hunting in Ontario: Hamilton first, then 
 - **Flags things to know** before applying: Canadian experience, CPA, French, security clearance, sponsorship, contract roles.
 - **Tracks applications**: Matches, Saved, Applied, Interviewing, Closed, Hidden, with notes per job.
 - **Suggests a resume version** for each job and fills in a cover letter starter from your template.
+- **Cold outreach**: a list of Microsoft partners in Ontario (Hamilton first) with the public emails they publish, a per-person tracker (not contacted, emailed, follow up, replied), an email template, and either "Open in Gmail" or one-click sending from your own Gmail.
 - **Optional AI draft**: a fit summary, tailored resume summary, bullet edits, cover letter, and screening answers, written by Claude or OpenAI.
 
 You always submit applications yourself. The site never applies for you.
@@ -67,6 +68,17 @@ DATABASE_URL="<the Neon connection string>" .venv/bin/python -m app.cli add-user
 
 Edit `app/companies.json`. Each entry needs the board type and the company's name in its board URL, for example `jobs.lever.co/<slug>` or `jobs.ashbyhq.com/<slug>`. Large employers that use Workday (banks, the Big Four) have no public feed; Adzuna covers those.
 
+## Cold outreach
+
+The **Outreach** page lists companies from `app/partners.json`, plus any you add on the page. Only emails a company publishes itself are listed, each with the page it came from; companies without one point to their contact or careers page.
+
+Each person can send in two ways:
+
+- **Open in Gmail** opens a filled-in draft in Gmail (or your mail app). No setup.
+- **Send from my Gmail** sends straight from the app. Each person adds their Gmail address and a Gmail app password under Outreach → Email settings (Google account → Security → 2-Step Verification → App passwords). The password is encrypted with `SECRET_KEY`, so set `SECRET_KEY` in Vercel first; if it changes, re-enter the app password.
+
+Emails go one at a time, only when you click Send.
+
 ## Privacy
 
 The repository is public, so nothing personal lives in it. Resumes are stored as text in the database, uploaded files are not kept, and `.env`, `data/` and `resumes/` are ignored by Git. There is no sign-up page: accounts are created only with the command above.
@@ -78,6 +90,8 @@ app/main.py          pages and routes (also the Vercel entry point)
 app/models.py        database tables
 app/fetch.py         collects, de-duplicates and scores jobs
 app/scoring.py       keyword ranking and flags
+app/outreach.py      cold outreach: company list, templates, Gmail sending
+app/partners.json    Microsoft partners in Ontario for outreach
 app/sources/         Adzuna and company-board fetchers
 app/ai/              optional AI drafting (claude.py, openai_provider.py, prompts.py)
 app/templates/       HTML pages
