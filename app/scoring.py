@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass, field
 
 from .models import Job, Resume, User
-from .sources.base import is_gta, is_remote_canada, normalize
+from .sources.base import is_gta, is_hamilton, is_ontario, is_remote_canada, normalize
 
 
 # Things worth knowing before applying, found by phrase search.
@@ -24,12 +24,36 @@ FLAG_PATTERNS = {
 }
 FLAG_LABELS = {code: label for code, (_, label) in FLAG_PATTERNS.items()} | {
     "remote": "Remote",
-    "outside_gta": "Outside the GTA",
+    "hamilton": "Hamilton area",
+    "gta": "Toronto area",
+    "elsewhere_ontario": "Elsewhere in Ontario",
+    "outside_ontario": "Outside Ontario",
+    "outside_gta": "Outside the GTA",  # older scores, before the Ontario-wide search
     "below_salary": "Below your minimum salary",
 }
 
 
 WEAK_MATCH_CAP = 20
+
+LOCATION_POINTS = {"hamilton": 10, "gta": 8, "elsewhere_ontario": 5, "outside_ontario": 0, "remote": 0}
+
+
+def location_area(job: Job, flags: list[str]) -> str:
+    """Work out which area a job is in and add its tag to flags."""
+    loc = job.location or ""
+    if job.remote or is_remote_canada(loc, job.remote):
+        area = "remote"
+    elif is_hamilton(loc):
+        area = "hamilton"
+    elif is_gta(loc):
+        area = "gta"
+    # Adzuna is only searched in Ontario, so a vague Adzuna location is still Ontario.
+    elif is_ontario(loc) or job.source == "adzuna":
+        area = "elsewhere_ontario"
+    else:
+        area = "outside_ontario"
+    flags.append(area)
+    return area
 
 
 @dataclass
@@ -103,15 +127,13 @@ def score_job(job: Job, user: User) -> Score:
     matched.extend(kw_hits)
     points += min(40, 5 * len(kw_hits))
 
-    # Location: 10 points for GTA or remote in Canada.
-    if job.remote or is_remote_canada(job.location, job.remote):
-        flags.append("remote")
-        if user.include_remote:
-            points += 10
-    elif is_gta(job.location) or job.source == "adzuna":
-        points += 10
+    # Location, up to 10 points: Hamilton area 10, Toronto area 8, elsewhere in
+    # Ontario 5. Remote in Canada counts as 10 when the profile allows it.
+    area = location_area(job, flags)
+    if area == "remote":
+        points += 10 if user.include_remote else 0
     else:
-        flags.append("outside_gta")
+        points += LOCATION_POINTS[area]
 
     if user.min_salary and job.salary_max and job.salary_max < user.min_salary:
         flags.append("below_salary")

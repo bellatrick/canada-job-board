@@ -1,6 +1,6 @@
 from app.models import Job, Resume, User
 from app.scoring import fill_cover_letter, score_job, suggest_resume, title_score
-from app.sources.base import dedupe_key, is_gta, is_remote_canada, parse_salary, strip_html
+from app.sources.base import dedupe_key, is_gta, is_hamilton, is_ontario, is_remote_canada, parse_salary, strip_html
 
 
 def make_user(**kw):
@@ -15,7 +15,7 @@ def make_user(**kw):
 
 def make_job(**kw):
     defaults = dict(source="test", external_id="1", dedupe_key="k", title="Technical Writer",
-                    company="Acme", location="Toronto, ON", url="https://example.com", description="")
+                    company="Acme", location="Hamilton, ON", url="https://example.com", description="")
     return Job(**(defaults | kw))
 
 
@@ -65,15 +65,33 @@ def test_salary_below_minimum_is_flagged():
     assert "below_salary" in result.flags
 
 
-def test_outside_gta_gets_no_location_points():
-    inside = score_job(make_job(), make_user()).score
-    outside = score_job(make_job(location="Vancouver, BC"), make_user()).score
-    assert outside < inside
+def test_location_ranking_prefers_hamilton_then_toronto_then_ontario():
+    def score(location, source="test"):
+        return score_job(make_job(location=location, source=source), make_user())
+    hamilton = score("Hamilton, ON")
+    burlington = score("Burlington, Ontario")
+    toronto = score("Toronto, ON")
+    ottawa = score("Ottawa, ON")
+    vancouver = score("Vancouver, BC")
+    assert hamilton.score == burlington.score > toronto.score > ottawa.score > vancouver.score
+    assert "hamilton" in hamilton.flags
+    assert "gta" in toronto.flags
+    assert "elsewhere_ontario" in ottawa.flags
+    assert "outside_ontario" in vancouver.flags
+    # Adzuna is only searched in Ontario, so a vague location still counts as Ontario.
+    assert "elsewhere_ontario" in score("", source="adzuna").flags
 
 
 def test_location_helpers():
     assert is_gta("Mississauga, Ontario")
     assert not is_gta("Vancouver, BC")
+    assert is_hamilton("Stoney Creek, Ontario")
+    assert not is_hamilton("Toronto, ON")
+    assert is_ontario("Kitchener, ON")
+    assert is_ontario("London, Ontario")
+    assert is_ontario("Guelph")
+    assert not is_ontario("Calgary, AB")
+    assert not is_ontario("Remote - based on the East Coast")
     assert is_remote_canada("Remote (Canada)")
     assert not is_remote_canada("Remote - US")
     assert not is_remote_canada("Remote - CA")  # California, not Canada

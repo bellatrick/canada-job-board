@@ -52,9 +52,31 @@ def dedupe_key(title: str, company: str) -> str:
     return f"{normalize(company).strip()}|{normalize(title)}"
 
 
-def is_gta(location: str) -> bool:
+def _mentions(location: str, places: list[str]) -> bool:
     loc = location.lower()
-    return any(place in loc for place in config.GTA_PLACES)
+    return any(re.search(rf"\b{re.escape(place)}\b", loc) for place in places)
+
+
+def is_hamilton(location: str) -> bool:
+    return _mentions(location, config.HAMILTON_PLACES)
+
+
+def is_gta(location: str) -> bool:
+    return _mentions(location, config.GTA_PLACES)
+
+
+# "ON" only counts in capitals after a comma ("Ottawa, ON"), so the word "on" doesn't match.
+_ON_RE = re.compile(r",\s*ON\b")
+
+
+def is_ontario(location: str) -> bool:
+    return (
+        bool(re.search(r"\bontario\b", location, re.I))
+        or bool(_ON_RE.search(location))
+        or is_hamilton(location)
+        or is_gta(location)
+        or _mentions(location, config.ONTARIO_PLACES)
+    )
 
 
 _CANADA_RE = re.compile(r"\b(canada|canadian|ontario)\b", re.I)

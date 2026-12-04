@@ -20,7 +20,7 @@ I am writing to apply for the {title} position at {company}. My experience with 
 
 [Add one or two sentences about a specific achievement that matches this role.]
 
-I am eligible to work in Canada and based in the Greater Toronto Area. Thank you for considering my application. I look forward to speaking with you.
+I am eligible to work in Canada and settling in Hamilton, Ontario. Thank you for considering my application. I look forward to speaking with you.
 
 Sincerely,
 {name}"""

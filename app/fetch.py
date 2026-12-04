@@ -44,7 +44,11 @@ async def _collect(search_titles: list[str]) -> tuple[list[RawJob], list[str]]:
             for c in load_companies()
         ]
         if adzuna.enabled():
-            tasks += [run(f"adzuna:{t}", adzuna.search(client, t)) for t in search_titles]
+            tasks += [
+                run(f"adzuna:{t} ({where})", adzuna.search(client, t, where, km))
+                for t in search_titles
+                for where, km in config.ADZUNA_SEARCHES
+            ]
         await asyncio.gather(*tasks)
     return results, errors
 

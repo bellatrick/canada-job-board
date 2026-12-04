@@ -16,22 +16,21 @@ def enabled() -> bool:
     return bool(config.ADZUNA_APP_ID and config.ADZUNA_APP_KEY)
 
 
-async def search(client: httpx.AsyncClient, what: str, where: str = "Toronto, Ontario",
-                 distance_km: int = 50, max_days_old: int = 14) -> list[RawJob]:
-    r = await client.get(
-        API.format(page=1),
-        params={
-            "app_id": config.ADZUNA_APP_ID,
-            "app_key": config.ADZUNA_APP_KEY,
-            "what_phrase": what,
-            "where": where,
-            "distance": distance_km,
-            "max_days_old": max_days_old,
-            "results_per_page": 50,
-            "sort_by": "date",
-            "content-type": "application/json",
-        },
-    )
+async def search(client: httpx.AsyncClient, what: str, where: str = "Hamilton, Ontario",
+                 distance_km: int = 60, max_days_old: int = 14) -> list[RawJob]:
+    params = {
+        "app_id": config.ADZUNA_APP_ID,
+        "app_key": config.ADZUNA_APP_KEY,
+        "what_phrase": what,
+        "where": where,
+        "max_days_old": max_days_old,
+        "results_per_page": 50,
+        "sort_by": "date",
+        "content-type": "application/json",
+    }
+    if distance_km:  # 0 means the whole place named in `where`, such as a province
+        params["distance"] = distance_km
+    r = await client.get(API.format(page=1), params=params)
     r.raise_for_status()
     jobs = []
     for j in r.json().get("results", []):

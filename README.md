@@ -1,11 +1,11 @@
 # Canada Job Board
 
-A private job board for two people job hunting in the Greater Toronto Area. It collects jobs from several sources every day, ranks them against each person's profile, and tracks applications. AI drafting is optional and turns on when you add an API key.
+A private job board for two people job hunting in Ontario: Hamilton first, then Toronto and the rest of the province. It collects jobs from several sources every day, ranks them against each person's profile, and tracks applications. AI drafting is optional and turns on when you add an API key.
 
 ## What it does
 
-- **Collects jobs** from Adzuna (most Canadian employers and job boards) and from public company boards (Greenhouse, Lever, Ashby). Company-board jobs are kept only if they are in the GTA or remote in Canada.
-- **Ranks jobs** for each person by keyword match, from 0 to 100: target titles (up to 50), skills found in the posting (up to 40), location (10).
+- **Collects jobs** from Adzuna (most Canadian employers and job boards) and from public company boards (Greenhouse, Lever, Ashby). Adzuna is searched around Hamilton and across Ontario; company-board jobs are kept only if they are in Ontario or remote in Canada.
+- **Ranks jobs** for each person by keyword match, from 0 to 100: target titles (up to 50), skills found in the posting (up to 40), location (up to 10: Hamilton area 10, Toronto area 8, elsewhere in Ontario 5).
 - **Flags things to know** before applying: Canadian experience, CPA, French, security clearance, sponsorship, contract roles.
 - **Tracks applications**: Matches, Saved, Applied, Interviewing, Closed, Hidden, with notes per job.
 - **Suggests a resume version** for each job and fills in a cover letter starter from your template.

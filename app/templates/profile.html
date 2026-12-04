@@ -73,9 +73,9 @@
 <hr>
 <h3>Job sources</h3>
 <ul>
-  <li><strong>Adzuna</strong> (most Canadian employers and job boards):
+  <li><strong>Adzuna</strong> (most Canadian employers and job boards; searched around Hamilton and across Ontario):
     {% if adzuna_on %}on{% else %}off. Add ADZUNA_APP_ID and ADZUNA_APP_KEY to turn it on.{% endif %}</li>
-  <li><strong>Company boards</strong> (GTA and remote-Canada jobs only):
+  <li><strong>Company boards</strong> (Ontario and remote-Canada jobs only):
     {% for c in companies %}{{ c.name }}{% if not loop.last %}, {% endif %}{% endfor %}</li>
   <li><strong>AI drafting</strong>:
     {% if ai.enabled %}on, using {{ ai.provider }} ({{ ai.model }}){% else %}off. Add ANTHROPIC_API_KEY or OPENAI_API_KEY to turn it on.{% endif %}</li>

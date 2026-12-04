@@ -39,11 +39,35 @@ ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")
 # Jobs not seen in a fetch for this many days are treated as closed.
 STALE_AFTER_DAYS = int(os.getenv("STALE_AFTER_DAYS", "10"))
 
-# Greater Toronto Area place names used to keep company-board jobs local.
+# Where to look. Jobs are ranked by area: Hamilton first, then the Greater
+# Toronto Area, then anywhere else in Ontario. Jobs outside Ontario are kept
+# only when they are remote in Canada.
+
+# Hamilton and the towns right next to it (first choice).
+HAMILTON_PLACES = [
+    "hamilton", "stoney creek", "ancaster", "dundas", "waterdown", "flamborough",
+    "binbrook", "glanbrook", "mount hope", "grimsby", "burlington",
+]
+
+# Adzuna searches: around Hamilton, then all of Ontario.
+ADZUNA_SEARCHES = [
+    ("Hamilton, Ontario", 60),
+    ("Ontario", 0),
+]
+
+# Greater Toronto Area place names (second choice: a train ride from Hamilton).
 GTA_PLACES = [
     "toronto", "gta", "mississauga", "brampton", "markham", "vaughan",
-    "richmond hill", "oakville", "burlington", "milton", "pickering", "ajax",
+    "richmond hill", "oakville", "milton", "pickering", "ajax",
     "whitby", "oshawa", "newmarket", "aurora", "scarborough", "north york",
     "etobicoke", "concord", "woodbridge", "thornhill", "stouffville",
     "caledon", "halton hills", "georgetown", "king city", "east gwillimbury",
+]
+
+# Other Ontario cities, used when a posting names a city but not the province.
+ONTARIO_PLACES = [
+    "ottawa", "kitchener", "waterloo", "cambridge", "guelph", "london", "brantford",
+    "st. catharines", "st catharines", "niagara", "welland", "barrie", "kingston",
+    "windsor", "peterborough", "sudbury", "thunder bay", "sarnia", "belleville",
+    "orillia", "woodstock", "stratford", "cornwall", "north bay", "sault ste",
 ]

@@ -1,18 +1,18 @@
 """Public company job boards: Greenhouse, Lever and Ashby.
 
 These need no API key. Each company is listed in app/companies.json.
-Only jobs in the Greater Toronto Area or remote in Canada are kept.
+Only jobs in Ontario or remote in Canada are kept.
 """
 
 from datetime import datetime, timezone
 
 import httpx
 
-from .base import RawJob, is_gta, is_remote_canada, parse_iso, parse_salary, strip_html
+from .base import RawJob, is_ontario, is_remote_canada, parse_iso, parse_salary, strip_html
 
 
 def _keep(job: RawJob) -> bool:
-    return is_gta(job.location) or is_remote_canada(job.location, job.remote)
+    return is_ontario(job.location) or is_remote_canada(job.location, job.remote)
 
 
 async def fetch_greenhouse(client: httpx.AsyncClient, slug: str, name: str) -> list[RawJob]:

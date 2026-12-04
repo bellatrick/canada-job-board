@@ -40,7 +40,8 @@
   <summary>What does the number on each job mean?</summary>
   It is a <strong>match score out of 100</strong> against your Profile; higher means a closer fit.
   Up to 50 points when the job title matches one of your target titles, 5 points for each of your
-  skills found in the posting (up to 40), and 10 points for a Greater Toronto Area or remote-in-Canada location.
+  skills found in the posting (up to 40), and up to 10 points for location: 10 for the Hamilton area (including Burlington and Grimsby),
+  8 for the Toronto area, 5 for elsewhere in Ontario, and 10 for remote in Canada if your Profile allows it.
   Green is 60 or more, amber is 35 to 59. Jobs under your minimum score ({{ user.min_score }}) are not shown.
   The green tags under a job show what matched.
 </details>
@@ -66,7 +67,7 @@
       </p>
       <div class="chips">
         {% for m in matched %}<span class="chip match">{{ m }}</span>{% endfor %}
-        {% for f in flags %}<span class="chip flag">{{ flag_labels.get(f, f) }}</span>{% endfor %}
+        {% for f in flags %}<span class="chip {{ 'area' if f in ('hamilton', 'gta', 'elsewhere_ontario') else 'flag' }}">{{ flag_labels.get(f, f) }}</span>{% endfor %}
       </div>
       <div class="actions">
         <a role="button" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">Open posting ↗</a>
