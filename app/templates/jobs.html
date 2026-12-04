@@ -7,9 +7,19 @@
   {% endfor %}
 </div>
 
+{% if roles %}
+<div class="tabs roles" aria-label="Filter by role">
+  <a href="/jobs?tab={{ tab }}&sort={{ sort }}" {% if not role %}aria-current="true"{% endif %}>All roles</a>
+  {% for r in roles %}
+  <a href="/jobs?tab={{ tab }}&sort={{ sort }}&role={{ r|urlencode }}" {% if r == role %}aria-current="true"{% endif %}>{{ r }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
 <div class="toolbar">
   <form method="get" action="/jobs">
     <input type="hidden" name="tab" value="{{ tab }}">
+    <input type="hidden" name="role" value="{{ role }}">
     <input type="search" name="q" value="{{ q }}" placeholder="Search title or company" aria-label="Search">
     <select name="sort" aria-label="Sort" onchange="this.form.submit()">
       <option value="score" {% if sort == "score" %}selected{% endif %}>Best match</option>

@@ -17,7 +17,7 @@ from .db import get_session
 from .fetch import load_companies, rescore_user, run_fetch
 from .models import STATUSES, Draft, FetchRun, Job, Resume, User, UserJob, utcnow
 from .resume_text import ResumeError, extract_text
-from .scoring import FLAG_LABELS, fill_cover_letter, score_job, suggest_resume
+from .scoring import FLAG_LABELS, fill_cover_letter, lines, score_job, suggest_resume
 from .sources import adzuna
 
 app = FastAPI(title="Canada Job Board", docs_url=None, redoc_url=None, openapi_url=None)
@@ -120,11 +120,17 @@ def _tab_query(user: User, tab: str):
 
 
 @app.get("/jobs", response_class=HTMLResponse)
-def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "score",
+def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "score", role: str = "",
               user: User = Depends(current_user), session: Session = Depends(get_session)):
     if tab not in TABS:
         tab = "matches"
+    roles = lines(user.target_titles)
+    if role not in roles:
+        role = ""
     query = _tab_query(user, tab)
+    if role:
+        # "matched" starts with the target title the job's title matched best.
+        query = query.where((UserJob.matched == role) | UserJob.matched.like(f"{role},%"))
     if q.strip():
         like = f"%{q.strip().lower()}%"
         query = query.where(func.lower(Job.title).like(like) | func.lower(Job.company).like(like))
@@ -143,6 +149,7 @@ def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "
         request, "jobs.html", user,
         rows=[(uj, job, split(uj.matched), split(uj.flags)) for uj, job in rows],
         tab=tab, tabs=TABS, counts=counts, q=q, sort=sort, last_run=last_run,
+        roles=roles, role=role,
         has_profile=bool(user.target_titles.strip() or user.keywords.strip()),
     )
 
