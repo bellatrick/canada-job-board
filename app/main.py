@@ -604,3 +604,22 @@ def use_found_email(request: Request, company_id: int, email: str = Form(...), n
     session.commit()
     flash(request, f"Using {email} for {company.name}.")
     return RedirectResponse(f"/outreach/{company_id}", status_code=303)
+
+
+@app.post("/outreach/{company_id}/website")
+def set_company_website(request: Request, company_id: int, website: str = Form(...),
+                        user: User = Depends(current_user), session: Session = Depends(get_session)):
+    _, company = _get_outreach(session, user, company_id)
+    url = website.strip()
+    if url and "://" not in url:
+        url = "https://" + url
+    probe = Company(name="", website=url)
+    domain = ox.company_domain(probe)
+    if not domain or "." not in domain or " " in url:
+        flash(request, "That doesn't look like a website. Try something like redbitdev.com.", "error")
+    else:
+        company.website = url
+        session.add(company)
+        session.commit()
+        flash(request, f"Saved the website. You can now find emails at {domain}.")
+    return RedirectResponse(f"/outreach/{company_id}#find-emails", status_code=303)

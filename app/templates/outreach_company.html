@@ -24,6 +24,12 @@
     <button type="submit" style="width:auto; margin:.5rem 0 0; padding:.3rem .8rem; font-size:.85rem">Find emails at {{ domain }}</button>
   </form>
   <small style="display:block; margin-top:.35rem">Uses one Hunter credit. Or type an address below.</small>
+  {% elif hunter_ready and not domain %}
+  No email on file for this company yet. Add their website and you can look up emails with Hunter:
+  <form method="post" action="/outreach/{{ company.id }}/website" class="inline-form">
+    <input name="website" type="text" inputmode="url" placeholder="e.g. redbitdev.com" required aria-label="Company website">
+    <button type="submit">Save website</button>
+  </form>
   {% elif found %}
   Hunter found emails for this company. <a href="#find-emails">Pick one below</a> and it'll fill in the To field.
   {% else %}
@@ -93,7 +99,11 @@ function openDraft(kind) {
 {% if not hunter_ready %}
 <p class="meta">To look up emails for this company, add a Hunter.io key as <code>HUNTER_API_KEY</code> in your hosting settings.</p>
 {% elif not domain %}
-<p class="meta">Add the company's website first (it's how Hunter knows where to look).</p>
+<p class="meta">Add the company's website so Hunter knows where to look. It's saved for both of you.</p>
+<form method="post" action="/outreach/{{ company.id }}/website" class="inline-form">
+  <input name="website" type="text" inputmode="url" placeholder="e.g. redbitdev.com" required aria-label="Company website">
+  <button type="submit">Save website</button>
+</form>
 {% else %}
 {% if lookup %}
 <p class="meta">Hunter found {{ lookup.total }} email{{ '' if lookup.total == 1 else 's' }} for {{ lookup.domain }}
