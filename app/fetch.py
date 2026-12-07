@@ -28,13 +28,15 @@ async def _collect(search_titles: list[str]) -> tuple[list[RawJob], list[str]]:
     results: list[RawJob] = []
     errors: list[str] = []
     sem = asyncio.Semaphore(8)
+    adzuna_sem = asyncio.Semaphore(2)  # Adzuna rate-limits per key, so go gently
 
-    async def run(label: str, coro):
-        async with sem:
+    async def run(label: str, coro, limit: asyncio.Semaphore = sem):
+        async with limit:
             try:
                 results.extend(await coro)
             except Exception as exc:  # one broken source shouldn't stop the rest
-                errors.append(f"{label}: {exc.__class__.__name__}")
+                detail = str(exc) if isinstance(exc, adzuna.AdzunaError) else exc.__class__.__name__
+                errors.append(f"{label}: {detail}")
                 log.warning("fetch failed for %s: %s", label, exc)
 
     headers = {"User-Agent": "canada-job-board/1.0 (personal job search)"}
@@ -45,7 +47,7 @@ async def _collect(search_titles: list[str]) -> tuple[list[RawJob], list[str]]:
         ]
         if adzuna.enabled():
             tasks += [
-                run(f"adzuna:{t} ({where})", adzuna.search(client, t, where, km))
+                run(f"adzuna:{t} ({where})", adzuna.search(client, t, where, km), adzuna_sem)
                 for t in search_titles
                 for where, km in config.ADZUNA_SEARCHES
             ]

@@ -27,7 +27,7 @@
     </select>
   </label>
   <noscript><button type="submit">Filter</button></noscript>
-  <span class="count">{{ rows|length }} compan{{ 'y' if rows|length == 1 else 'ies' }}</span>
+  <span class="count">{{ pager.total }} compan{{ 'y' if pager.total == 1 else 'ies' }}</span>
 </form>
 
 {% for company, o, st, c_area, email in rows %}
@@ -48,6 +48,7 @@
 {% else %}
 <p class="meta">No companies match these filters.</p>
 {% endfor %}
+{% include "_pager.html" %}
 
 <details>
   <summary role="button" class="outline" style="width:auto; display:inline-block">Add a company</summary>

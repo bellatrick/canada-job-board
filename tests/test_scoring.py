@@ -144,3 +144,40 @@ def test_partial_title_match_needs_a_keyword():
     assert score_job(plain, user).score < user.min_score
     backed = make_job(title="Manager, Product Documentation", description="Own our user guides.", location="Toronto, ON")
     assert score_job(backed, user).score >= user.min_score
+
+
+def test_adzuna_retries_then_reports_status(monkeypatch):
+    import asyncio
+    import httpx
+    from app.sources import adzuna
+
+    monkeypatch.setattr(adzuna, "RETRY_WAITS", (0, 0))
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) < 3:
+            return httpx.Response(429)
+        return httpx.Response(200, json={"results": []})
+
+    async def go(h):
+        async with httpx.AsyncClient(transport=httpx.MockTransport(h)) as c:
+            return await adzuna._get_with_retry(c, "https://api.adzuna.com/x", {})
+
+    assert asyncio.run(go(handler)).status_code == 200 and len(calls) == 3
+    try:
+        asyncio.run(go(lambda r: httpx.Response(401)))
+        raise AssertionError("should have raised")
+    except adzuna.AdzunaError as exc:
+        assert "HTTP 401" in str(exc)
+
+
+def test_pager():
+    from app.pagination import Pager
+    p = Pager(page=6, total=300, path="/jobs", params={"tab": "matches", "q": ""})
+    assert p.pages == 12 and p.offset == 125 and (p.first_item, p.last_item) == (126, 150)
+    assert p.window() == [1, None, 5, 6, 7, None, 12]
+    assert p.url(2) == "/jobs?tab=matches&page=2" and p.url(1) == "/jobs?tab=matches"
+    assert Pager(page=99, total=10, path="/x").page == 1
+    assert Pager(page=1, total=0, path="/x").window() == [1]
+    assert Pager(page=1, total=84, path="/x").window() == [1, 2, 3, 4]

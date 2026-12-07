@@ -1,0 +1,14 @@
+{% if pager.pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  <span class="pager-info">{{ pager.first_item }}–{{ pager.last_item }} of {{ pager.total }}</span>
+  <div class="pager-links">
+    {% if pager.page > 1 %}<a href="{{ pager.url(pager.page - 1) }}" aria-label="Previous page">← Prev</a>{% else %}<span class="disabled">← Prev</span>{% endif %}
+    {% for n in pager.window() %}
+      {% if n is none %}<span class="gap">…</span>
+      {% elif n == pager.page %}<a href="{{ pager.url(n) }}" aria-current="page">{{ n }}</a>
+      {% else %}<a href="{{ pager.url(n) }}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if pager.page < pager.pages %}<a href="{{ pager.url(pager.page + 1) }}" aria-label="Next page">Next →</a>{% else %}<span class="disabled">Next →</span>{% endif %}
+  </div>
+</nav>
+{% endif %}

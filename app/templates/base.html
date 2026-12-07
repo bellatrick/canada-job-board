@@ -41,6 +41,10 @@
         --danger: #ff6b5e; --header: rgba(10,10,10,.8);
       }
     }
+    /* Pink accent: deeper in light mode so white text on it stays readable, softer in dark mode. */
+    html[data-theme="light"], html:not([data-theme]) { --accent: #be185d; --on-accent: #ffffff; --accent-soft: #fdf2f8; --accent-text: #9d174d; }
+    html[data-theme="dark"] { --accent: #f472b6; --on-accent: #0a0a0a; --accent-soft: rgba(244,114,182,.14); --accent-text: #f9a8d4; }
+    @media (prefers-color-scheme: dark) { html:not([data-theme]) { --accent: #f472b6; --on-accent: #0a0a0a; --accent-soft: rgba(244,114,182,.14); --accent-text: #f9a8d4; } }
     /* Map the tokens onto Pico's variables. The :root makes this outrank Pico's own theme rules. */
     html[data-theme]:root, html:not([data-theme]):root {
       --pico-font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -48,11 +52,11 @@
       --pico-background-color: var(--bg); --pico-color: var(--text); --pico-muted-color: var(--muted);
       --pico-muted-border-color: var(--border); --pico-h1-color: var(--text); --pico-h2-color: var(--text);
       --pico-h3-color: var(--text); --pico-h4-color: var(--text); --pico-h5-color: var(--text); --pico-h6-color: var(--text);
-      --pico-primary: var(--text); --pico-primary-underline: var(--border-strong);
+      --pico-primary: var(--text); --pico-primary-underline: color-mix(in srgb, var(--accent) 55%, transparent);
       --pico-primary-background: var(--ink); --pico-primary-border: var(--ink); --pico-primary-inverse: var(--on-ink);
-      --pico-primary-hover: var(--muted); --pico-primary-hover-underline: var(--text);
+      --pico-primary-hover: var(--accent-text); --pico-primary-hover-underline: var(--accent);
       --pico-primary-hover-background: var(--ink); --pico-primary-hover-border: var(--ink);
-      --pico-primary-focus: color-mix(in srgb, var(--ink) 22%, transparent);
+      --pico-primary-focus: color-mix(in srgb, var(--accent) 35%, transparent);
       --pico-secondary: var(--text); --pico-secondary-background: var(--subtle); --pico-secondary-border: var(--border-strong);
       --pico-secondary-inverse: var(--text); --pico-secondary-hover: var(--text);
       --pico-secondary-hover-background: var(--subtle); --pico-secondary-hover-border: var(--text);
@@ -63,11 +67,11 @@
       --pico-form-element-background-color: var(--card); --pico-form-element-border-color: var(--border-strong);
       --pico-form-element-color: var(--text); --pico-form-element-placeholder-color: var(--muted);
       --pico-form-element-active-background-color: var(--card); --pico-form-element-active-border-color: var(--text);
-      --pico-form-element-focus-color: color-mix(in srgb, var(--ink) 18%, transparent);
+      --pico-form-element-focus-color: color-mix(in srgb, var(--accent) 30%, transparent);
       --pico-form-element-disabled-opacity: .5;
       --pico-code-background-color: var(--subtle); --pico-code-color: var(--text);
-      --pico-text-selection-color: color-mix(in srgb, var(--ink) 18%, transparent);
-      --pico-switch-background-color: var(--border-strong); --pico-switch-checked-background-color: var(--ink);
+      --pico-text-selection-color: color-mix(in srgb, var(--accent) 25%, transparent);
+      --pico-switch-background-color: var(--border-strong); --pico-switch-checked-background-color: var(--accent);
       --pico-switch-color: var(--bg);
       --pico-dropdown-background-color: var(--card); --pico-dropdown-border-color: var(--border);
       --pico-accordion-border-color: var(--border);
@@ -95,15 +99,17 @@
     body > header nav { padding: .15rem 0; }
     .brand { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; letter-spacing: -.02em;
       color: var(--text); text-decoration: none; }
-    .brand-mark { width: 1.35rem; height: 1.35rem; border-radius: .35rem; background: var(--ink); color: var(--on-ink);
+    .brand-mark { width: 1.35rem; height: 1.35rem; border-radius: .35rem; background: var(--accent); color: var(--on-accent);
       display: grid; place-items: center; font-size: .72rem; font-weight: 800; }
     nav a.navlink { color: var(--muted); text-decoration: none; font-weight: 500; font-size: .93rem; }
     nav a.navlink:hover, nav a.navlink[aria-current] { color: var(--text); }
+    nav a.navlink[aria-current] { text-decoration: underline; text-decoration-color: var(--accent);
+      text-decoration-thickness: 2px; text-underline-offset: .5em; }
     nav form { margin: 0; }
     nav button { margin: 0; padding: .3rem .7rem; font-size: .85rem; }
     .theme-toggle { background: transparent; border: 1px solid var(--border-strong); color: var(--text);
       width: 2.1rem; height: 2.1rem; padding: 0; display: grid; place-items: center; border-radius: 50%; }
-    .theme-toggle:hover { border-color: var(--text); background: var(--subtle); }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
     .theme-toggle svg { width: 1rem; height: 1rem; }
     html[data-theme="dark"] .icon-moon, html[data-theme="light"] .icon-sun, html:not([data-theme]) .icon-sun { display: none; }
     .who { color: var(--muted); font-size: .85rem; }
@@ -125,7 +131,7 @@
     .segmented a { flex: none; padding: .38rem .9rem; border-radius: .5rem; font-size: .88rem; font-weight: 500;
       color: var(--muted); text-decoration: none; white-space: nowrap; transition: background .15s, color .15s; }
     .segmented a:hover { color: var(--text); }
-    .segmented a[aria-current] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--border); }
+    .segmented a[aria-current] { background: var(--card); color: var(--accent-text); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--border); }
     .filters { display: flex; align-items: flex-end; gap: .75rem; flex-wrap: wrap; margin: 0 0 1rem; }
     .filters label { display: flex; flex-direction: column; gap: .25rem; margin: 0; font-size: .78rem; font-weight: 500;
       color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -136,7 +142,7 @@
 
     /* ---------- Cards and chips ---------- */
     .job { padding: 1.05rem 1.2rem; margin-bottom: .7rem; transition: border-color .15s; }
-    .job:hover { border-color: var(--border-strong); }
+    .job:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
     .job header { all: unset; display: flex; gap: .9rem; align-items: flex-start; }
     .job h3 { font-size: 1.04rem; margin: 0 0 .2rem; }
     .job h3 a { text-decoration: none; color: var(--text); }
@@ -145,7 +151,7 @@
     .score { flex: none; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center;
       font-weight: 700; font-variant-numeric: tabular-nums; border: 1.5px solid var(--border-strong); color: var(--muted); }
     .score.mid { border-color: var(--text); color: var(--text); }
-    .score.high { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+    .score.high { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     .scorebox { flex: none; text-align: center; }
     .scorebox small { display: block; font-size: .68rem; margin-top: .2rem; }
     .chips { display: flex; gap: .3rem; flex-wrap: wrap; margin: .55rem 0 0; }
@@ -153,13 +159,28 @@
       color: var(--text); border: 1px solid var(--border); line-height: 1.5; }
     .chip.area { background: transparent; border-color: var(--border-strong); }
     .chip.flag { background: transparent; border-style: dashed; border-color: var(--muted); color: var(--muted); }
-    .chip.match { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+    .chip.match { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; font-weight: 500; }
     .actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
     .actions button, .actions a[role=button] { padding: .3rem .75rem; font-size: .82rem; margin: 0; width: auto; }
 
+    /* ---------- Pagination ---------- */
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap;
+      margin: 1.4rem 0 2rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .pager ul { display: none; }
+    .pager-info { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+    .pager-links { display: flex; gap: .3rem; flex-wrap: wrap; align-items: center; }
+    .pager-links a, .pager-links span { min-width: 2.1rem; height: 2.1rem; padding: 0 .65rem; display: inline-grid;
+      place-items: center; border-radius: .5rem; font-size: .88rem; font-variant-numeric: tabular-nums; text-decoration: none; }
+    .pager-links a { color: var(--text); border: 1px solid var(--border); }
+    .pager-links a:hover { border-color: var(--accent); color: var(--accent-text); }
+    .pager-links a[aria-current] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .pager-links .disabled { color: var(--muted); opacity: .5; border: 1px solid var(--border); }
+    .pager-links .gap { color: var(--muted); min-width: 1rem; padding: 0; }
+    @media (max-width: 640px) { .pager { justify-content: center; } .pager-info { width: 100%; text-align: center; } }
+
     /* ---------- Messages and misc ---------- */
     .flash { padding: .75rem 1rem; border-radius: .6rem; margin-bottom: 1.2rem; background: var(--surface);
-      color: var(--text); border: 1px solid var(--border); border-left: 3px solid var(--ink); }
+      color: var(--text); border: 1px solid var(--border); border-left: 3px solid var(--accent); }
     .flash.error { border-left-color: var(--danger); color: var(--text); }
     .description { white-space: pre-wrap; font-size: .93rem; }
     .toolbar { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }

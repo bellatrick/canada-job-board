@@ -19,6 +19,7 @@ from .fetch import load_companies, rescore_user, run_fetch
 from . import outreach as ox
 from .models import (COMPANY_GROUPS, OUTREACH_STATUSES, STATUSES, Company, EmailLookup, Draft, FetchRun, Job, Outreach, Resume,
                      User, UserJob, utcnow)
+from .pagination import Pager
 from .resume_text import ResumeError, extract_text
 from .scoring import FLAG_LABELS, fill_cover_letter, lines, score_job, suggest_resume
 from .sources import adzuna
@@ -130,7 +131,7 @@ def _tab_query(user: User, tab: str):
 
 @app.get("/jobs", response_class=HTMLResponse)
 def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "score", role: str = "",
-              user: User = Depends(current_user), session: Session = Depends(get_session)):
+              page: int = 1, user: User = Depends(current_user), session: Session = Depends(get_session)):
     if tab not in TABS:
         tab = "matches"
     roles = lines(user.target_titles)
@@ -147,7 +148,10 @@ def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "
         query = query.order_by(Job.first_seen_at.desc(), UserJob.score.desc())
     else:
         query = query.order_by(UserJob.score.desc(), Job.first_seen_at.desc())
-    rows = session.exec(query.limit(200)).all()
+    total = session.exec(select(func.count()).select_from(query.order_by(None).subquery())).one()
+    pager = Pager(page=page, total=total, path="/jobs",
+                  params={"tab": tab, "q": q.strip(), "sort": sort if sort != "score" else "", "role": role})
+    rows = session.exec(query.offset(pager.offset).limit(pager.per_page)).all()
 
     counts = {}
     for key in TABS:
@@ -158,7 +162,7 @@ def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "
         request, "jobs.html", user,
         rows=[(uj, job, split(uj.matched), split(uj.flags)) for uj, job in rows],
         tab=tab, tabs=TABS, counts=counts, q=q, sort=sort, last_run=last_run,
-        roles=roles, role=role,
+        roles=roles, role=role, pager=pager,
         has_profile=bool(user.target_titles.strip() or user.keywords.strip()),
     )
 
@@ -375,7 +379,7 @@ def _get_outreach(session: Session, user: User, company_id: int) -> tuple[Outrea
 
 
 @app.get("/outreach", response_class=HTMLResponse)
-def outreach_page(request: Request, area: str = "", status: str = "", group: str = "",
+def outreach_page(request: Request, area: str = "", status: str = "", group: str = "", page: int = 1,
                   user: User = Depends(current_user), session: Session = Depends(get_session)):
     ox.seed_companies(session)
     if group not in GROUP_LABELS and group != "all":
@@ -394,7 +398,10 @@ def outreach_page(request: Request, area: str = "", status: str = "", group: str
         rows.append((company, o, st, c_area, email))
     order = {"hamilton": 0, "gta": 1, "elsewhere_ontario": 2}
     rows.sort(key=lambda r: (order[r[3]], r[0].name.lower()))
-    return render(request, "outreach.html", user, rows=rows, area=area, status=status, group=group,
+    pager = Pager(page=page, total=len(rows), path="/outreach",
+                  params={"group": group, "area": area, "status": status})
+    return render(request, "outreach.html", user, rows=rows[pager.offset:pager.offset + pager.per_page],
+                  pager=pager, area=area, status=status, group=group,
                   group_labels=GROUP_LABELS, area_labels=AREA_LABELS, outreach_labels=OUTREACH_STATUS_LABELS,
                   can_send=ox.can_send(ox.get_settings(session, user)))
 
