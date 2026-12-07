@@ -38,18 +38,35 @@ def load_partners() -> list[dict]:
     return json.loads(PARTNERS_FILE.read_text())["companies"]
 
 
+_FILLABLE = ("website", "careers_url", "focus", "email", "email_source")
+
+
 def seed_companies(session: Session) -> int:
-    """Add built-in companies that aren't in the database yet. Returns how many were added."""
-    existing = {name.lower() for name in session.exec(select(Company.name))}
+    """Add built-in companies that aren't in the database yet, and fill in details the
+    built-in list has gained since (empty fields only, so nothing a user typed is lost).
+    Returns how many companies were added."""
+    existing = {c.name.lower(): c for c in session.exec(select(Company))}
     added = 0
+    changed = False
     for item in load_partners():
-        if item["name"].lower() in existing:
+        current = existing.get(item["name"].lower())
+        if current is not None:
+            if current.added_by is None:
+                for field in _FILLABLE:
+                    if item.get(field) and not getattr(current, field):
+                        setattr(current, field, item[field])
+                        changed = True
+                if item.get("city") and current.city in ("", "Ontario") and item["city"] != current.city:
+                    current.city = item["city"]
+                    changed = True
+                if changed:
+                    session.add(current)
             continue
         session.add(Company(**{k: item.get(k, "") for k in (
             "name", "city", "focus", "website", "email", "email_source", "careers_url", "notes")},
                             category=item.get("category") or "microsoft"))
         added += 1
-    if added:
+    if added or changed:
         session.commit()
     return added
 

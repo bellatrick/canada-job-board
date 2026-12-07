@@ -145,3 +145,17 @@ def test_upgrade_adds_category_to_old_database(tmp_path):
     with engine.connect() as conn:
         assert conn.execute(text("SELECT category FROM company")).scalar() == "microsoft"
     db._upgrade(engine)  # running it again is harmless
+
+
+def test_seed_fills_new_details_without_overwriting():
+    engine = create_engine("sqlite://")
+    SQLModel.metadata.create_all(engine)
+    with Session(engine) as session:
+        session.add(Company(name="Engelen Information Solutions", city="Ontario", website=""))
+        session.add(Company(name="Dynamics Square", city="Toronto, ON", website="https://mine.example"))
+        session.commit()
+        ox.seed_companies(session)
+        engelen = session.exec(select(Company).where(Company.name == "Engelen Information Solutions")).one()
+        square = session.exec(select(Company).where(Company.name == "Dynamics Square")).one()
+    assert engelen.city == "Guelph, ON" and engelen.website == "https://www.engelen.ca"
+    assert square.website == "https://mine.example" and square.city == "Toronto, ON"
