@@ -269,14 +269,21 @@ def parse_domain_search(payload: dict) -> tuple[list[dict], str, int]:
     return rows, data.get("pattern") or "", int(total)
 
 
-async def hunter_domain_search(domain: str, api_key: str | None = None) -> dict:
-    """Call Hunter's Domain Search. Raises OutreachError with a plain message on failure."""
+def found_domain(payload: dict) -> str:
+    """The website domain Hunter matched, useful when we searched by company name."""
+    return ((payload.get("data") or {}).get("domain") or "").strip().lower()
+
+
+async def hunter_domain_search(domain: str = "", api_key: str | None = None, company: str = "") -> dict:
+    """Call Hunter's Domain Search with a domain or, failing that, a company name.
+    Raises OutreachError with a plain message on failure."""
     key = api_key if api_key is not None else config.HUNTER_API_KEY
     if not key:
         raise OutreachError("Finding emails needs a Hunter.io key. Add HUNTER_API_KEY in your hosting settings.")
     try:
         async with httpx.AsyncClient(timeout=20) as client:
-            r = await client.get(HUNTER_DOMAIN_SEARCH, params={"domain": domain, "limit": 10},
+            params = {"domain": domain} if domain else {"company": company}
+            r = await client.get(HUNTER_DOMAIN_SEARCH, params={**params, "limit": 10},
                                  headers={"X-API-KEY": key})
     except httpx.HTTPError:
         raise OutreachError("Couldn't reach Hunter.io. Try again in a minute.") from None
@@ -289,5 +296,5 @@ async def hunter_domain_search(domain: str, api_key: str | None = None) -> dict:
             detail = (r.json().get("errors") or [{}])[0].get("details", "")
         except ValueError:
             detail = ""
-        raise OutreachError(f"Hunter.io couldn't search {domain}{': ' + detail if detail else ''}.")
+        raise OutreachError(f"Hunter.io couldn't search {domain or company}{': ' + detail if detail else ''}.")
     return r.json()

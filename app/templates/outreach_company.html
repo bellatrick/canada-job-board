@@ -25,7 +25,11 @@
   </form>
   <small style="display:block; margin-top:.35rem">Uses one Hunter credit. Or type an address below.</small>
   {% elif hunter_ready and not domain %}
-  No email on file for this company yet. Add their website and you can look up emails with Hunter:
+  No email on file for this company yet.
+  <form method="post" action="/outreach/{{ company.id }}/find-emails" style="margin:.5rem 0 0">
+    <button type="submit" style="width:auto; margin:0; padding:.3rem .8rem; font-size:.85rem">Find emails for {{ company.name }}</button>
+  </form>
+  <small style="display:block; margin-top:.35rem">Hunter looks them up by name (one credit). Or add their website for an exact search:</small>
   <form method="post" action="/outreach/{{ company.id }}/website" class="inline-form">
     <input name="website" type="text" inputmode="url" placeholder="e.g. redbitdev.com" required aria-label="Company website">
     <button type="submit">Save website</button>
@@ -99,7 +103,11 @@ function openDraft(kind) {
 {% if not hunter_ready %}
 <p class="meta">To look up emails for this company, add a Hunter.io key as <code>HUNTER_API_KEY</code> in your hosting settings.</p>
 {% elif not domain %}
-<p class="meta">Add the company's website so Hunter knows where to look. It's saved for both of you.</p>
+<form method="post" action="/outreach/{{ company.id }}/find-emails">
+  <button type="submit" style="width:auto">Find emails for {{ company.name }}</button>
+  <small class="meta">Hunter looks the company up by name and saves the website it finds. Uses one credit.</small>
+</form>
+<p class="meta" style="margin-top:.8rem">Or, if you know their website, add it so the search is exact:</p>
 <form method="post" action="/outreach/{{ company.id }}/website" class="inline-form">
   <input name="website" type="text" inputmode="url" placeholder="e.g. redbitdev.com" required aria-label="Company website">
   <button type="submit">Save website</button>

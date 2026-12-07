@@ -560,18 +560,27 @@ async def find_emails(request: Request, company_id: int, refresh: bool = Form(Fa
     _, company = _get_outreach(session, user, company_id)
     domain = ox.company_domain(company)
     back = RedirectResponse(f"/outreach/{company_id}#find-emails", status_code=303)
-    if not domain:
-        flash(request, "Add the company's website first, so Hunter knows which domain to search.", "error")
-        return back
     lookup = session.exec(select(EmailLookup).where(EmailLookup.company_id == company.id)).first()
-    if lookup and lookup.domain == domain and not refresh:
+    if lookup and domain and lookup.domain == domain and not refresh:
         flash(request, "Showing the saved results (no Hunter credit used).")
         return back
     try:
-        payload = await ox.hunter_domain_search(domain)
+        # No website on file: let Hunter look the company up by name.
+        payload = await ox.hunter_domain_search(domain) if domain else \
+            await ox.hunter_domain_search(company=company.name)
     except ox.OutreachError as exc:
         flash(request, str(exc), "error")
         return back
+    if not domain:
+        domain = ox.found_domain(payload)
+        if not domain:
+            flash(request, f"Hunter couldn't find a website for {company.name}. Add it below and try again.", "error")
+            return back
+        company.website = f"https://{domain}"
+        session.add(company)
+        flash_note = f" Hunter matched the website {domain} and saved it; check it's the right company."
+    else:
+        flash_note = ""
     rows, pattern, total = ox.parse_domain_search(payload)
     lookup = lookup or EmailLookup(company_id=company.id)
     lookup.domain, lookup.pattern, lookup.total = domain, pattern, total
@@ -579,8 +588,8 @@ async def find_emails(request: Request, company_id: int, refresh: bool = Form(Fa
     lookup.fetched_at = utcnow()
     session.add(lookup)
     session.commit()
-    flash(request, f"Hunter found {total} email{'s' if total != 1 else ''} for {domain}."
-          if rows else f"Hunter has no emails for {domain}.")
+    flash(request, (f"Hunter found {total} email{'s' if total != 1 else ''} for {domain}."
+                    if rows else f"Hunter has no emails for {domain}.") + flash_note)
     return back
 
 
