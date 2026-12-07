@@ -77,6 +77,50 @@ function openDraft(kind) {
 </script>
 
 <hr>
+<h3 id="find-emails">Find emails</h3>
+{% if not hunter_ready %}
+<p class="meta">To look up emails for this company, add a Hunter.io key as <code>HUNTER_API_KEY</code> in your hosting settings.</p>
+{% elif not domain %}
+<p class="meta">Add the company's website first (it's how Hunter knows where to look).</p>
+{% else %}
+{% if lookup %}
+<p class="meta">Hunter found {{ lookup.total }} email{{ '' if lookup.total == 1 else 's' }} for {{ lookup.domain }}
+  on {{ lookup.fetched_at.strftime('%b %d, %Y') }}{% if lookup.pattern %}; their usual format is <code>{{ lookup.pattern }}@{{ lookup.domain }}</code>{% endif %}.
+  HR, management and finance contacts are listed first.</p>
+{% for f in found %}
+<article class="job" style="padding:.7rem 1rem">
+  <strong>{{ f.name or "No name given" }}</strong>{% if f.position %} · {{ f.position }}{% endif %}
+  <div class="chips">
+    <span class="chip">{{ f.email }}</span>
+    {% if f.department %}<span class="chip area">{{ f.department }}</span>{% endif %}
+    <span class="chip">{{ f.confidence }}% confidence</span>
+    {% if f.verified == 'valid' %}<span class="chip match">Verified</span>{% endif %}
+    {% if f.type == 'generic' %}<span class="chip">General inbox</span>{% endif %}
+  </div>
+  <form method="post" action="/outreach/{{ company.id }}/use-email" class="actions" style="margin-top:.4rem">
+    <input type="hidden" name="email" value="{{ f.email }}">
+    <input type="hidden" name="name" value="{{ f.first_name }}">
+    <input type="hidden" name="source" value="{{ f.source }}">
+    <button type="submit" style="width:auto; padding:.25rem .7rem; font-size:.85rem">Use this email</button>
+    {% if f.source %}<a href="{{ f.source }}" target="_blank" rel="noopener" class="meta">Where it was found{% if f.source_count > 1 %} (+{{ f.source_count - 1 }} more){% endif %}</a>{% endif %}
+  </form>
+</article>
+{% else %}
+<p class="meta">No emails found. Try their careers page or LinkedIn instead.</p>
+{% endfor %}
+<form method="post" action="/outreach/{{ company.id }}/find-emails">
+  <input type="hidden" name="refresh" value="true">
+  <button class="secondary outline" style="width:auto; padding:.25rem .7rem; font-size:.82rem">Search again (uses a Hunter credit)</button>
+</form>
+{% else %}
+<form method="post" action="/outreach/{{ company.id }}/find-emails">
+  <button type="submit" style="width:auto">Find emails at {{ domain }}</button>
+  <small class="meta">Uses one Hunter credit. Results are saved for both of you.</small>
+</form>
+{% endif %}
+{% endif %}
+
+<hr>
 <h3>Your notes</h3>
 <form method="post" action="/outreach/{{ company.id }}/details">
   <div class="grid">

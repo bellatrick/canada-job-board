@@ -189,3 +189,15 @@ class OutreachSettings(SQLModel, table=True):
     body_template: str = Field(default=DEFAULT_OUTREACH_BODY, sa_column=Column(Text))
     gmail_address: str = ""
     gmail_app_password: str = ""  # encrypted with the app's SECRET_KEY, never shown
+
+
+class EmailLookup(SQLModel, table=True):
+    """Saved result of a Hunter.io domain search, so a repeat look doesn't spend another credit."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    company_id: int = Field(foreign_key="company.id", unique=True)
+    domain: str = ""
+    pattern: str = ""
+    total: int = 0
+    results_json: str = Field(default="[]", sa_column=Column(Text))
+    fetched_at: NaiveDatetime = Field(default_factory=utcnow)

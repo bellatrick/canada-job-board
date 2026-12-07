@@ -44,6 +44,7 @@ All settings are environment variables (in `.env` locally, in Project Settings o
 | `DATABASE_URL` | On Vercel | Postgres connection string. Empty locally means a SQLite file in `data/`. |
 | `CRON_SECRET` | On Vercel | Protects the daily fetch endpoint. |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Recommended | Free key from https://developer.adzuna.com. Without it only company boards are searched. |
+| `HUNTER_API_KEY` | Optional | Key from https://hunter.io. Adds a Find emails button to each Outreach company, listing emails Hunter found on the web with their sources. Each new search uses one Hunter credit; results are saved. |
 | `ANTHROPIC_API_KEY` | Optional | Turns on AI drafting with Claude. |
 | `OPENAI_API_KEY` | Optional | Turns on AI drafting with OpenAI. |
 | `AI_PROVIDER` | Optional | `claude` or `openai`, if both keys are set. Claude is used by default. |

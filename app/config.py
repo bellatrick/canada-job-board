@@ -37,6 +37,9 @@ CRON_SECRET = os.getenv("CRON_SECRET", "")
 ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
 ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")
 
+# Optional: Hunter.io key for the "Find emails" button on Outreach company pages.
+HUNTER_API_KEY = os.getenv("HUNTER_API_KEY", "")
+
 # Jobs not seen in a fetch for this many days are treated as closed.
 STALE_AFTER_DAYS = int(os.getenv("STALE_AFTER_DAYS", "10"))
 

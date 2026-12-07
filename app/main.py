@@ -1,5 +1,6 @@
 """The website: login, ranked matches, job details, tracking, profile."""
 
+import json
 import hmac
 from datetime import timedelta
 from pathlib import Path
@@ -16,7 +17,7 @@ from .auth import LoginRequired, current_user, hash_password, verify_password
 from .db import get_session
 from .fetch import load_companies, rescore_user, run_fetch
 from . import outreach as ox
-from .models import (COMPANY_GROUPS, OUTREACH_STATUSES, STATUSES, Company, Draft, FetchRun, Job, Outreach, Resume,
+from .models import (COMPANY_GROUPS, OUTREACH_STATUSES, STATUSES, Company, EmailLookup, Draft, FetchRun, Job, Outreach, Resume,
                      User, UserJob, utcnow)
 from .resume_text import ResumeError, extract_text
 from .scoring import FLAG_LABELS, fill_cover_letter, lines, score_job, suggest_resume
@@ -469,7 +470,11 @@ def outreach_company(request: Request, company_id: int, user: User = Depends(cur
     to = row.contact_email or company.email
     subject = ox.fill_template(settings.subject_template, user=user, company=company, contact_name=row.contact_name)
     body = ox.fill_template(settings.body_template, user=user, company=company, contact_name=row.contact_name)
+    lookup = session.exec(select(EmailLookup).where(EmailLookup.company_id == company.id)).first()
+    found = json.loads(lookup.results_json) if lookup else []
     return render(request, "outreach_company.html", user, row=row, company=company, to=to,
+                  lookup=lookup, found=found, domain=ox.company_domain(company),
+                  hunter_ready=bool(config.HUNTER_API_KEY),
                   subject=subject, body=body, can_send=ox.can_send(settings),
                   area_label=AREA_LABELS[ox.company_area(company)],
                   group_label=GROUP_LABELS.get(company.category, ""),
@@ -536,4 +541,56 @@ async def send_outreach(request: Request, company_id: int, to: str = Form(...), 
         row.contact_email = to.strip()
     _mark_emailed(session, row)
     flash(request, f"Sent to {to.strip()} from {settings.gmail_address}. It's in your Gmail Sent folder.")
+    return RedirectResponse(f"/outreach/{company_id}", status_code=303)
+
+
+@app.post("/outreach/{company_id}/find-emails")
+async def find_emails(request: Request, company_id: int, refresh: bool = Form(False),
+                      user: User = Depends(current_user), session: Session = Depends(get_session)):
+    _, company = _get_outreach(session, user, company_id)
+    domain = ox.company_domain(company)
+    back = RedirectResponse(f"/outreach/{company_id}#find-emails", status_code=303)
+    if not domain:
+        flash(request, "Add the company's website first, so Hunter knows which domain to search.", "error")
+        return back
+    lookup = session.exec(select(EmailLookup).where(EmailLookup.company_id == company.id)).first()
+    if lookup and lookup.domain == domain and not refresh:
+        flash(request, "Showing the saved results (no Hunter credit used).")
+        return back
+    try:
+        payload = await ox.hunter_domain_search(domain)
+    except ox.OutreachError as exc:
+        flash(request, str(exc), "error")
+        return back
+    rows, pattern, total = ox.parse_domain_search(payload)
+    lookup = lookup or EmailLookup(company_id=company.id)
+    lookup.domain, lookup.pattern, lookup.total = domain, pattern, total
+    lookup.results_json = json.dumps(rows)
+    lookup.fetched_at = utcnow()
+    session.add(lookup)
+    session.commit()
+    flash(request, f"Hunter found {total} email{'s' if total != 1 else ''} for {domain}."
+          if rows else f"Hunter has no emails for {domain}.")
+    return back
+
+
+@app.post("/outreach/{company_id}/use-email")
+def use_found_email(request: Request, company_id: int, email: str = Form(...), name: str = Form(""),
+                    source: str = Form(""), user: User = Depends(current_user),
+                    session: Session = Depends(get_session)):
+    row, company = _get_outreach(session, user, company_id)
+    email = email.strip()
+    if not ox.is_valid_email(email):
+        flash(request, "That email address doesn't look right.", "error")
+        return RedirectResponse(f"/outreach/{company_id}", status_code=303)
+    row.contact_email = email
+    if name.strip():
+        row.contact_name = name.strip().split()[0]
+    row.updated_at = utcnow()
+    session.add(row)
+    if not company.email:  # share it so the other person sees an address too
+        company.email, company.email_source = email, source.strip()
+        session.add(company)
+    session.commit()
+    flash(request, f"Using {email} for {company.name}.")
     return RedirectResponse(f"/outreach/{company_id}", status_code=303)

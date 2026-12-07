@@ -11,8 +11,9 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 from pathlib import Path
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlparse
 
+import httpx
 from cryptography.fernet import Fernet, InvalidToken
 from sqlmodel import Session, select
 
@@ -219,3 +220,74 @@ def send_via_gmail(settings: OutreachSettings, sender_name: str, to: str, subjec
         ) from None
     except (smtplib.SMTPException, OSError) as exc:
         raise OutreachError(f"The email could not be sent ({exc.__class__.__name__}). Try again in a minute.") from None
+
+
+# ---------- Finding emails with Hunter.io ----------
+
+HUNTER_DOMAIN_SEARCH = "https://api.hunter.io/v2/domain-search"
+_HIRING_DEPARTMENTS = ("hr", "management", "executive", "finance", "it")  # most useful first
+
+
+def company_domain(company: Company) -> str:
+    """The bare domain of a company's website, e.g. 'redbitdev.com', or '' if there is none."""
+    url = (company.website or company.careers_url or "").strip()
+    if not url:
+        return ""
+    if "://" not in url:
+        url = "https://" + url
+    host = (urlparse(url).hostname or "").lower()
+    return host[4:] if host.startswith("www.") else host
+
+
+def parse_domain_search(payload: dict) -> tuple[list[dict], str, int]:
+    """Turn Hunter's response into simple rows, most useful for job outreach first."""
+    data = payload.get("data") or {}
+    rows = []
+    for e in data.get("emails") or []:
+        if not e.get("value"):
+            continue
+        sources = [s.get("uri") for s in (e.get("sources") or []) if s.get("uri")]
+        name = " ".join(x for x in (e.get("first_name"), e.get("last_name")) if x)
+        rows.append({
+            "email": e["value"],
+            "name": name,
+            "first_name": e.get("first_name") or "",
+            "position": e.get("position") or "",
+            "department": e.get("department") or "",
+            "type": e.get("type") or "",
+            "confidence": e.get("confidence") or 0,
+            "verified": ((e.get("verification") or {}).get("status") or ""),
+            "source": sources[0] if sources else "",
+            "source_count": len(sources),
+        })
+    def rank(r):
+        dept = (r["department"] or "").lower()
+        order = _HIRING_DEPARTMENTS.index(dept) if dept in _HIRING_DEPARTMENTS else len(_HIRING_DEPARTMENTS)
+        return (order, 0 if r["type"] == "personal" else 1, -r["confidence"])
+    rows.sort(key=rank)
+    total = ((payload.get("meta") or {}).get("results")) or len(rows)
+    return rows, data.get("pattern") or "", int(total)
+
+
+async def hunter_domain_search(domain: str, api_key: str | None = None) -> dict:
+    """Call Hunter's Domain Search. Raises OutreachError with a plain message on failure."""
+    key = api_key if api_key is not None else config.HUNTER_API_KEY
+    if not key:
+        raise OutreachError("Finding emails needs a Hunter.io key. Add HUNTER_API_KEY in your hosting settings.")
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            r = await client.get(HUNTER_DOMAIN_SEARCH, params={"domain": domain, "limit": 10},
+                                 headers={"X-API-KEY": key})
+    except httpx.HTTPError:
+        raise OutreachError("Couldn't reach Hunter.io. Try again in a minute.") from None
+    if r.status_code == 401:
+        raise OutreachError("Hunter.io didn't accept the API key. Check HUNTER_API_KEY in your hosting settings.")
+    if r.status_code == 429:
+        raise OutreachError("Hunter.io says you've reached your search limit for now (free accounts get a monthly allowance).")
+    if r.status_code >= 400:
+        try:
+            detail = (r.json().get("errors") or [{}])[0].get("details", "")
+        except ValueError:
+            detail = ""
+        raise OutreachError(f"Hunter.io couldn't search {domain}{': ' + detail if detail else ''}.")
+    return r.json()

@@ -159,3 +159,52 @@ def test_seed_fills_new_details_without_overwriting():
         square = session.exec(select(Company).where(Company.name == "Dynamics Square")).one()
     assert engelen.city == "Guelph, ON" and engelen.website == "https://www.engelen.ca"
     assert square.website == "https://mine.example" and square.city == "Toronto, ON"
+
+
+SAMPLE_HUNTER = {
+    "data": {
+        "domain": "acme.ca", "pattern": "{first}.{last}",
+        "emails": [
+            {"value": "info@acme.ca", "type": "generic", "confidence": 90, "sources": [{"uri": "https://acme.ca/contact"}]},
+            {"value": "jo.lee@acme.ca", "type": "personal", "confidence": 80, "first_name": "Jo", "last_name": "Lee",
+             "position": "HR Manager", "department": "hr", "verification": {"status": "valid"},
+             "sources": [{"uri": "https://acme.ca/team"}, {"uri": "https://news.example/acme"}]},
+            {"value": "dev@acme.ca", "type": "personal", "confidence": 95, "department": "it", "sources": []},
+        ],
+    },
+    "meta": {"results": 3},
+}
+
+
+def test_company_domain():
+    assert ox.company_domain(make_company(website="https://www.RedBitDev.com/about")) == "redbitdev.com"
+    assert ox.company_domain(make_company(website="acme.ca")) == "acme.ca"
+    assert ox.company_domain(make_company(website="", careers_url="https://jobs.acme.ca/x")) == "jobs.acme.ca"
+    assert ox.company_domain(make_company(website="")) == ""
+
+
+def test_parse_domain_search_puts_hiring_contacts_first():
+    rows, pattern, total = ox.parse_domain_search(SAMPLE_HUNTER)
+    assert [r["email"] for r in rows] == ["jo.lee@acme.ca", "dev@acme.ca", "info@acme.ca"]
+    jo = rows[0]
+    assert jo["name"] == "Jo Lee" and jo["verified"] == "valid" and jo["source"] == "https://acme.ca/team"
+    assert jo["source_count"] == 2 and pattern == "{first}.{last}" and total == 3
+
+
+def test_hunter_errors_are_plain():
+    import asyncio
+    import httpx
+
+    class FakeClient:
+        def __init__(self, status): self.status = status
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def get(self, url, params=None, headers=None):
+            return httpx.Response(self.status, json={"errors": [{"details": "nope"}]}, request=httpx.Request("GET", url))
+
+    with pytest.raises(ox.OutreachError, match="key"):
+        asyncio.run(ox.hunter_domain_search("acme.ca", api_key=""))
+    for status, words in ((401, "didn't accept"), (429, "limit"), (400, "nope")):
+        with patch("app.outreach.httpx.AsyncClient", lambda timeout: FakeClient(status)):
+            with pytest.raises(ox.OutreachError, match=words):
+                asyncio.run(ox.hunter_domain_search("acme.ca", api_key="k"))
