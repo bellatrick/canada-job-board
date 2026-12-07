@@ -75,7 +75,7 @@
 
     /* ---------- Base ---------- */
     body { background: var(--bg); -webkit-font-smoothing: antialiased; }
-    .container { max-width: 980px; }
+    .container { width: 100%; max-width: 980px; padding-left: 1.25rem; padding-right: 1.25rem; }
     h1, h2, h3 { letter-spacing: -.02em; font-weight: 650; }
     h2 { font-size: 1.6rem; margin-bottom: .4rem; }
     a { text-underline-offset: .2em; }
@@ -117,6 +117,22 @@
     .tabs a[aria-current] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
     .tabs.roles a { font-size: .8rem; padding: .2rem .65rem; border-radius: .45rem; }
     .tabs.roles a[aria-current] { background: var(--subtle); color: var(--text); border-color: var(--text); }
+
+    /* Segmented control: one row, scrolls sideways on small screens instead of wrapping. */
+    .segmented { display: flex; gap: .2rem; padding: .25rem; margin: 1.1rem 0 .8rem; width: fit-content; max-width: 100%;
+      overflow-x: auto; scrollbar-width: none; background: var(--subtle); border: 1px solid var(--border); border-radius: .7rem; }
+    .segmented::-webkit-scrollbar { display: none; }
+    .segmented a { flex: none; padding: .38rem .9rem; border-radius: .5rem; font-size: .88rem; font-weight: 500;
+      color: var(--muted); text-decoration: none; white-space: nowrap; transition: background .15s, color .15s; }
+    .segmented a:hover { color: var(--text); }
+    .segmented a[aria-current] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--border); }
+    .filters { display: flex; align-items: flex-end; gap: .75rem; flex-wrap: wrap; margin: 0 0 1rem; }
+    .filters label { display: flex; flex-direction: column; gap: .25rem; margin: 0; font-size: .78rem; font-weight: 500;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .filters select { margin: 0; width: auto; min-width: 11rem; padding: .4rem 2.2rem .4rem .75rem; font-size: .9rem;
+      text-transform: none; letter-spacing: normal; }
+    .filters .count { margin-left: auto; color: var(--muted); font-size: .85rem; padding-bottom: .5rem; }
+    @media (max-width: 640px) { .segmented .long { display: none; } .filters label { flex: 1 1 40%; } .filters select { min-width: 0; width: 100%; } .filters .count { width: 100%; margin: 0; padding: 0; } }
 
     /* ---------- Cards and chips ---------- */
     .job { padding: 1.05rem 1.2rem; margin-bottom: .7rem; transition: border-color .15s; }
