@@ -5,6 +5,10 @@
 <p class="meta">Jobs are ranked against these settings. Saving re-ranks everything; your saved and applied jobs keep their status.</p>
 
 <form method="post" action="/profile">
+  <label style="max-width: 26rem;">Your name
+    <input name="display_name" value="{{ user.display_name }}" maxlength="60" required autocomplete="name">
+    <small>Shown in the menu and used to sign your outreach emails.</small>
+  </label>
   <div class="grid">
     <label>Target job titles (one per line)
       <textarea name="target_titles" rows="7" placeholder="Technical Writer&#10;Staff Accountant">{{ user.target_titles }}</textarea>

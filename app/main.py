@@ -267,8 +267,11 @@ def profile_page(request: Request, user: User = Depends(current_user),
 def save_profile(request: Request, target_titles: str = Form(""), keywords: str = Form(""),
                  exclude_keywords: str = Form(""), include_remote: bool = Form(False),
                  min_salary: str = Form(""), min_score: int = Form(25),
-                 cover_letter_template: str = Form(""),
+                 cover_letter_template: str = Form(""), display_name: str = Form(""),
                  user: User = Depends(current_user), session: Session = Depends(get_session)):
+    name = " ".join(display_name.split())[:60]
+    if name:
+        user.display_name = name
     user.target_titles = target_titles.strip()
     user.keywords = keywords.strip()
     user.exclude_keywords = exclude_keywords.strip()

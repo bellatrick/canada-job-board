@@ -208,3 +208,23 @@ def test_hunter_errors_are_plain():
         with patch("app.outreach.httpx.AsyncClient", lambda timeout: FakeClient(status)):
             with pytest.raises(ox.OutreachError, match=words):
                 asyncio.run(ox.hunter_domain_search("acme.ca", api_key="k"))
+
+
+def test_profile_can_change_display_name(tmp_path, monkeypatch):
+    import importlib
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'n.db'}")
+    monkeypatch.setenv("SECRET_KEY", "t")
+    from app import config, db
+    importlib.reload(config); importlib.reload(db)
+    import app.main as main
+    importlib.reload(main)
+    from fastapi.testclient import TestClient
+    from app.auth import hash_password
+    db.init_db()
+    with Session(db.engine) as s:
+        s.add(User(username="partner", display_name="Partner Name", password_hash=hash_password("longpassword1")))
+        s.commit()
+    c = TestClient(main.app)
+    c.post("/login", data={"username": "partner", "password": "longpassword1"})
+    r = c.post("/profile", data={"display_name": "  Kolade  ", "min_score": "25"})
+    assert "Kolade" in r.text and "Partner Name" not in r.text
