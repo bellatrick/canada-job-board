@@ -17,8 +17,20 @@
 
 <h3>Write the email</h3>
 {% if not to %}
-<p class="flash error">This company doesn't publish an email address. Check their website or careers page, or find
-  the right person on LinkedIn, then type the address below.</p>
+<div class="flash error">
+  {% if hunter_ready and domain and not found %}
+  No email on file for this company yet.
+  <form method="post" action="/outreach/{{ company.id }}/find-emails" style="display:inline; margin:0">
+    <button type="submit" style="width:auto; margin:.5rem 0 0; padding:.3rem .8rem; font-size:.85rem">Find emails at {{ domain }}</button>
+  </form>
+  <small style="display:block; margin-top:.35rem">Uses one Hunter credit. Or type an address below.</small>
+  {% elif found %}
+  Hunter found emails for this company. <a href="#find-emails">Pick one below</a> and it'll fill in the To field.
+  {% else %}
+  This company doesn't publish an email address. Check their website or careers page, or find
+  the right person on LinkedIn, then type the address below.
+  {% endif %}
+</div>
 {% endif %}
 <form id="compose" method="post" action="/outreach/{{ company.id }}/send" enctype="multipart/form-data">
   <label>To <input name="to" id="to" type="email" value="{{ to }}" required></label>
