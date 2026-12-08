@@ -59,6 +59,9 @@ async def search(client: httpx.AsyncClient, what: str, where: str = "Hamilton, O
     if distance_km:  # 0 means the whole place named in `where`, such as a province
         params["distance"] = distance_km
     r = await _get_with_retry(client, API.format(page=1), params)
+    # Adzuna often names only the town and district ("Castlegar, Central Kootenay"),
+    # so add the province from the search when the place is outside Ontario.
+    province = where.split(",")[-1].strip() if "," in where and "ontario" not in where.lower() else ""
     jobs = []
     for j in r.json().get("results", []):
         smin, smax = j.get("salary_min"), j.get("salary_max")
@@ -70,7 +73,7 @@ async def search(client: httpx.AsyncClient, what: str, where: str = "Hamilton, O
             external_id=str(j["id"]),
             title=title.strip(),
             company=(j.get("company") or {}).get("display_name", "Unknown"),
-            location=location,
+            location=f"{location}, {province}" if province and province.lower() not in location.lower() else location,
             url=j.get("redirect_url", ""),
             description=description,
             remote="remote" in f"{title} {description}".lower(),

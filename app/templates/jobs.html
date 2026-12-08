@@ -25,6 +25,9 @@
       <option value="score" {% if sort == "score" %}selected{% endif %}>Best match</option>
       <option value="date" {% if sort == "date" %}selected{% endif %}>Newest</option>
     </select>
+    <label title="North Bay, Thunder Bay, Sault Ste. Marie and West Kootenay: rural immigration pilot communities that list accountants as a priority">
+      <input type="checkbox" name="rcip" value="1" {% if rcip %}checked{% endif %} onchange="this.form.submit()"> RCIP communities only
+    </label>
     <button type="submit" class="secondary">Search</button>
   </form>
   <form method="post" action="/fetch" onsubmit="this.querySelector('button').setAttribute('aria-busy','true')">
@@ -67,7 +70,7 @@
       </p>
       <div class="chips">
         {% for m in matched %}<span class="chip match">{{ m }}</span>{% endfor %}
-        {% for f in flags %}<span class="chip {{ 'area' if f in ('hamilton', 'gta', 'elsewhere_ontario') else 'flag' }}">{{ flag_labels.get(f, f) }}</span>{% endfor %}
+        {% for f in flags %}<span class="chip {{ 'area' if f in ('hamilton', 'gta', 'elsewhere_ontario', 'rcip') else 'flag' }}">{{ flag_labels.get(f, f) }}</span>{% endfor %}
       </div>
       <div class="actions">
         <a role="button" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">Open posting ↗</a>

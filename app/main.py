@@ -131,7 +131,7 @@ def _tab_query(user: User, tab: str):
 
 @app.get("/jobs", response_class=HTMLResponse)
 def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "score", role: str = "",
-              page: int = 1, user: User = Depends(current_user), session: Session = Depends(get_session)):
+              rcip: bool = False, page: int = 1, user: User = Depends(current_user), session: Session = Depends(get_session)):
     if tab not in TABS:
         tab = "matches"
     roles = lines(user.target_titles)
@@ -141,6 +141,8 @@ def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "
     if role:
         # "matched" starts with the target title the job's title matched best.
         query = query.where((UserJob.matched == role) | UserJob.matched.like(f"{role},%"))
+    if rcip:
+        query = query.where(UserJob.flags.like("%rcip%"))
     if q.strip():
         like = f"%{q.strip().lower()}%"
         query = query.where(func.lower(Job.title).like(like) | func.lower(Job.company).like(like))
@@ -150,7 +152,7 @@ def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "
         query = query.order_by(UserJob.score.desc(), Job.first_seen_at.desc())
     total = session.exec(select(func.count()).select_from(query.order_by(None).subquery())).one()
     pager = Pager(page=page, total=total, path="/jobs",
-                  params={"tab": tab, "q": q.strip(), "sort": sort if sort != "score" else "", "role": role})
+                  params={"tab": tab, "q": q.strip(), "sort": sort if sort != "score" else "", "role": role, "rcip": "1" if rcip else ""})
     rows = session.exec(query.offset(pager.offset).limit(pager.per_page)).all()
 
     counts = {}
@@ -162,7 +164,7 @@ def jobs_page(request: Request, tab: str = "matches", q: str = "", sort: str = "
         request, "jobs.html", user,
         rows=[(uj, job, split(uj.matched), split(uj.flags)) for uj, job in rows],
         tab=tab, tabs=TABS, counts=counts, q=q, sort=sort, last_run=last_run,
-        roles=roles, role=role, pager=pager,
+        roles=roles, role=role, rcip=rcip, pager=pager,
         has_profile=bool(user.target_titles.strip() or user.keywords.strip()),
     )
 

@@ -65,6 +65,14 @@ def is_gta(location: str) -> bool:
     return _mentions(location, config.GTA_PLACES)
 
 
+def rcip_community(location: str) -> str:
+    """Name of the RCIP community a location is in, or ''."""
+    for name, places in config.RCIP_COMMUNITIES.items():
+        if _mentions(location, places):
+            return name
+    return ""
+
+
 # "ON" only counts in capitals after a comma ("Ottawa, ON"), so the word "on" doesn't match.
 _ON_RE = re.compile(r",\s*ON\b")
 

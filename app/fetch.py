@@ -51,6 +51,12 @@ async def _collect(search_titles: list[str]) -> tuple[list[RawJob], list[str]]:
                 for t in search_titles
                 for where, km in config.ADZUNA_SEARCHES
             ]
+            # Smaller job markets, so look back further than the default two weeks.
+            tasks += [
+                run(f"adzuna:{t} ({where})", adzuna.search(client, t, where, km, max_days_old=30), adzuna_sem)
+                for t in config.RCIP_SEARCH_TERMS
+                for where, km in config.RCIP_SEARCHES
+            ]
         await asyncio.gather(*tasks)
     return results, errors
 

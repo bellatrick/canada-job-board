@@ -181,3 +181,11 @@ def test_pager():
     assert Pager(page=99, total=10, path="/x").page == 1
     assert Pager(page=1, total=0, path="/x").window() == [1]
     assert Pager(page=1, total=84, path="/x").window() == [1, 2, 3, 4]
+
+
+def test_rcip_communities_are_tagged():
+    north_bay = score_job(make_job(source="adzuna", location="North Bay, Nipissing region"), make_user())
+    assert "rcip" in north_bay.flags and "elsewhere_ontario" in north_bay.flags
+    castlegar = score_job(make_job(source="adzuna", location="Castlegar, Central Kootenay, British Columbia"), make_user())
+    assert "rcip" in castlegar.flags and "outside_ontario" in castlegar.flags
+    assert "rcip" not in score_job(make_job(location="Toronto, ON"), make_user()).flags

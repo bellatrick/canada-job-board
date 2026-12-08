@@ -3,8 +3,9 @@
 import re
 from dataclasses import dataclass, field
 
+from . import config
 from .models import Job, Resume, User
-from .sources.base import is_gta, is_hamilton, is_ontario, is_remote_canada, normalize
+from .sources.base import is_gta, is_hamilton, is_ontario, is_remote_canada, normalize, rcip_community
 
 
 # Things worth knowing before applying, found by phrase search.
@@ -30,6 +31,7 @@ FLAG_LABELS = {code: label for code, (_, label) in FLAG_PATTERNS.items()} | {
     "outside_ontario": "Outside Ontario",
     "outside_gta": "Outside the GTA",  # older scores, before the Ontario-wide search
     "below_salary": "Below your minimum salary",
+    "rcip": "RCIP community",
 }
 
 
@@ -47,12 +49,16 @@ def location_area(job: Job, flags: list[str]) -> str:
         area = "hamilton"
     elif is_gta(loc):
         area = "gta"
+    elif rcip_community(loc) in config.RCIP_OUTSIDE_ONTARIO or re.search(r"british columbia|,\s*BC\b", loc):
+        area = "outside_ontario"
     # Adzuna is only searched in Ontario, so a vague Adzuna location is still Ontario.
     elif is_ontario(loc) or job.source == "adzuna":
         area = "elsewhere_ontario"
     else:
         area = "outside_ontario"
     flags.append(area)
+    if area != "remote" and rcip_community(loc):
+        flags.append("rcip")
     return area
 
 

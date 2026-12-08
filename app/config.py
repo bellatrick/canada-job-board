@@ -59,6 +59,24 @@ ADZUNA_SEARCHES = [
     ("Ontario", 0),
 ]
 
+# Rural Community Immigration Pilot (RCIP) communities that list accountants and
+# auditors as a priority occupation. Jobs there are tagged, and Adzuna is searched
+# around each one for the terms below (set RCIP_SEARCH_TERMS to change or empty to stop).
+RCIP_COMMUNITIES = {
+    "North Bay": ["north bay", "nipissing"],
+    "Thunder Bay": ["thunder bay"],
+    "Sault Ste. Marie": ["sault ste", "algoma"],
+    "West Kootenay": ["kootenay", "castlegar", "nelson", "trail", "rossland"],
+}
+RCIP_OUTSIDE_ONTARIO = {"West Kootenay"}
+RCIP_SEARCHES = [
+    ("North Bay, Ontario", 50),
+    ("Thunder Bay, Ontario", 50),
+    ("Sault Ste. Marie, Ontario", 50),
+    ("Castlegar, British Columbia", 50),
+]
+RCIP_SEARCH_TERMS = [t.strip() for t in os.getenv("RCIP_SEARCH_TERMS", "Accountant,Auditor").split(",") if t.strip()]
+
 # Greater Toronto Area place names (second choice: a train ride from Hamilton).
 GTA_PLACES = [
     "toronto", "gta", "mississauga", "brampton", "markham", "vaughan",
